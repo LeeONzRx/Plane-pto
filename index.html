@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2C3E50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="План работ">
+<meta name="mobile-web-app-capable" content="yes">
+<title>План работ</title>
+<style>
+:root{
+  --navy:#3B526B; --navy-d:#2F4358; --navy-l:#4A6480;
+  --teal:#0E9688; --teal-l:#2FD3BE; --teal-b:rgba(14,150,136,.30);
+  --orange:#FF6600;
+  --txt:#E9F1F4; --mut:#9DB2C0; --line:rgba(255,255,255,.10);
+  --card:rgba(255,255,255,.05); --input:rgba(255,255,255,.06);
+  --serif:'Times New Roman', Times, serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;background:var(--navy)}
+body{
+  color:var(--txt);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom));
+  background-color:var(--navy);
+  background-image:
+    radial-gradient(900px 520px at 88% -12%,rgba(14,150,136,.24),transparent 62%),
+    radial-gradient(760px 520px at -12% 22%,rgba(255,102,0,.07),transparent 60%);
+  background-attachment:fixed;
+}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:rgba(47,67,88,.93);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(14,150,136,.55)}
+header .ttl{font-weight:700;font-size:17px;letter-spacing:.2px}
+header .sub{font-size:12px;color:var(--mut);margin-top:1px}
+header{flex-wrap:wrap}
+header .sp{margin-left:auto;display:flex;gap:8px;flex:1 1 100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+header .sp::-webkit-scrollbar{display:none}
+header .sp .mini{white-space:nowrap;flex:none;font-size:13px;padding:6px 10px}
+.mini{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--txt);
+  border-radius:11px;min-height:42px;min-width:42px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.mini.x{color:#FFB4A8;border-color:rgba(255,102,0,.55)}
+main{max-width:980px;margin:0 auto;padding:14px 12px 0}
+@media(min-width:760px){main{padding:18px 16px 0}}
+@media(min-width:1180px){main{max-width:1120px}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  border:1px solid var(--line);border-radius:18px;margin:0 0 14px;overflow:hidden;
+  box-shadow:0 10px 28px rgba(0,0,0,.20)}
+.card>h2{margin:0;padding:14px 16px;font-size:16px;font-weight:700;letter-spacing:.3px;color:var(--txt);
+  display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+.card>h2 .n{background:var(--teal-b);color:var(--teal-l);border:1px solid rgba(14,150,136,.55);
+  border-radius:9px;padding:2px 8px;font-size:12px;font-weight:700}
+.card>h2 .caret{margin-left:auto;color:var(--mut);font-size:13px;transition:transform .15s}
+.card.closed>h2 .caret{transform:rotate(-90deg)}
+.card.closed .body{display:none}
+.body{padding:14px 16px 18px}
+label.f{display:block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);
+  margin:14px 0 5px;font-weight:700}
+label.f:first-child{margin-top:0}
+input,textarea,select{width:100%;font-family:var(--serif);font-size:18px;line-height:1.35;padding:10px 12px;
+  border:1px solid rgba(255,255,255,.16);border-radius:12px;background:var(--input);color:#F4F8FA;
+  appearance:none;-webkit-appearance:none}
+input::placeholder,textarea::placeholder{color:#8096A6}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);background:rgba(14,150,136,.12);
+  box-shadow:0 0 0 3px rgba(14,150,136,.25)}
+select{font-family:inherit;font-size:15px}
+select option{color:#111}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.grid2{}
+@media(min-width:640px){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#DCE7EC;
+  border-radius:999px;padding:8px 13px;font-size:14.5px;min-height:42px;display:inline-flex;align-items:center;
+  gap:7px;cursor:pointer;user-select:none;line-height:1.2;max-width:100%}
+.chip.on{background:var(--teal-b);border-color:var(--teal);color:#ECFFFA}
+.chip.plus{border-style:dashed;border-color:var(--teal);color:#5FE0CC;background:transparent}
+.chip.q{font-family:var(--serif);font-size:17px;border-radius:12px;min-height:46px}
+.chip .cx{color:#FFB4A8;font-weight:700;border:0;background:none;font-size:17px;line-height:1;padding:2px 2px}
+.item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
+.item:last-child{border-bottom:0}
+.item .num{width:24px;flex:none;text-align:right;color:var(--mut);font-size:14px;padding-top:11px}
+.item .fx{flex:1;min-width:0}
+.item .x{background:none;border:0;color:#FF8A66;font-size:24px;padding:4px 6px;line-height:1;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:12px;
+  padding:12px 14px;min-height:48px;font-size:15px;font-weight:700;cursor:pointer;
+  background:var(--orange);color:#1F2A35}
+.btn.ghost{background:rgba(14,150,136,.18);color:#7BE7D6;border:1px solid rgba(14,150,136,.55)}
+.btn.sm{width:auto;min-height:44px;padding:9px 14px;font-size:14px;display:inline-flex}
+.hint{color:var(--mut);font-size:13px;margin-top:6px;line-height:1.4}
+.tag{background:rgba(14,150,136,.22);color:#69E4D1;border-radius:7px;padding:1px 7px;font-size:12px}
+.warn{color:#FFB27A}
+.sec{border-top:1px dashed rgba(255,255,255,.14);margin-top:12px;padding-top:10px}
+.sec h4{margin:0;font-size:14px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:8px}
+.sec h4 .cnt{color:var(--teal-l);font-size:12px;border:1px solid rgba(14,150,136,.5);border-radius:8px;padding:0 6px}
+.sec .chips{margin-top:8px}
+.secnote{color:var(--mut);font-size:12.5px;margin-top:5px}
+.daycard{background:linear-gradient(180deg,rgba(14,150,136,.16),rgba(255,255,255,.03) 120px);
+  border:1px solid rgba(14,150,136,.35);border-radius:18px;margin:0 0 14px;overflow:hidden;
+  box-shadow:0 10px 28px rgba(0,0,0,.20)}
+.dayhead{display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:18px;font-weight:700;
+  background:linear-gradient(90deg,rgba(14,150,136,.36),rgba(14,150,136,.02));
+  border-bottom:1px solid rgba(255,255,255,.10)}
+.dayhead .cnt{font-size:12.5px;font-weight:600;color:var(--mut)}
+.dayhead .sp{margin-left:auto;display:flex;gap:8px}
+.daybody{padding:4px 12px 14px}
+.shift{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;margin:12px 0;
+  background:rgba(255,255,255,.04)}
+.shhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shname{font-weight:700;color:var(--teal-l);font-size:16px}
+.shhead .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.wkrow{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.10)}
+.wkrow:last-child{border-bottom:0}
+.wkrow .no{color:var(--mut);width:24px;text-align:right;padding-top:2px}
+.wkrow span{flex:1;font-family:var(--serif);font-size:18px;line-height:1.3}
+.wkrow .x{background:none;border:0;color:#FF8A66;font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(10,16,22,.66);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.modal{align-items:center;padding:24px}}
+.sheet{width:100%;max-width:660px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:#3C546D;border-radius:20px 20px 0 0;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+@media(min-width:700px){.sheet{border-radius:20px}}
+.sheet h3{flex:none;margin:0 0 10px;font-size:17px;color:var(--txt)}
+.sbody{overflow:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.sfoot{flex:none;padding-top:10px;margin-top:4px;border-top:1px solid rgba(255,255,255,.12);background:transparent}
+.grp{border:1px solid rgba(255,255,255,.12);border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03);overflow:hidden}
+.grp>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary:before{content:'\25B8';color:var(--teal-l);font-size:13px;transition:transform .12s;display:inline-block}
+.grp[open]>summary:before{transform:rotate(90deg)}
+.grp>summary .gc{margin-left:auto;background:rgba(14,150,136,.32);color:#8FF3E3;border-radius:8px;padding:1px 8px;font-size:12px}
+.grp .gbody{padding:0 10px 8px}
+.stepoff{opacity:.35;pointer-events:none}
+.lim{color:#FFC08A;font-size:12px}
+.opt{border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:10px 12px;margin-bottom:8px;
+  background:rgba(255,255,255,.03)}
+.opt.on{border-color:var(--teal);background:rgba(14,150,136,.15)}
+.opt .ln{display:flex;gap:8px;align-items:center;cursor:pointer}
+.opt .ln>div{flex:1;min-width:0}
+.bx{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.30);display:flex;align-items:center;
+  justify-content:center;font-size:10px;line-height:1;flex:none;color:transparent}
+.opt .ln>.bx{flex:0 0 16px;width:16px;min-width:16px}
+.opt.on .bx{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt input{margin-top:8px;font-size:17px;padding:8px 10px}
+.opt select{margin-top:8px}
+.stp{display:flex;align-items:center;gap:8px;flex:none}
+.stp button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.07);color:#fff;font-size:18px;cursor:pointer}
+.stp b{min-width:20px;text-align:center;font-size:16px}
+.stp .qtyin{width:56px;min-width:56px;text-align:center;font-size:16px;padding:6px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;-moz-appearance:textfield}
+.stp .qtyin::-webkit-outer-spin-button,.stp .qtyin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gttl{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--teal-l);margin:14px 0 7px;font-weight:700}
+.srch{margin-bottom:6px;font-family:inherit;font-size:16px}
+.thumb{margin-bottom:10px}
+.thumb img{max-width:100%;border-radius:12px;display:block;border:1px solid var(--line)}
+.thumb .del{position:absolute;transform:translate(8px,8px);z-index:2;background:rgba(31,45,59,.85);border:1px solid var(--line);
+  color:#FFB4A8;border-radius:10px;width:38px;height:38px;font-size:22px;line-height:1;cursor:pointer}
+.thumb{position:relative}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(47,67,88,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid rgba(255,255,255,.10)}
+.bar .btn{flex:1}
+.saved{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));
+  background:rgba(14,150,136,.95);color:#0B1F1D;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.saved.on{opacity:1}
+.sugg{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.15)}
+.sugg>div{padding:11px 12px;font-size:14px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;line-height:1.3}
+.sugg>div:last-child{border-bottom:0}
+.sugg>div:active{background:rgba(14,150,136,.25)}
+#printview{display:none}
+@media print{
+  body{background:#fff!important;padding:0!important;color:#000!important;font-size:14pt!important;background-image:none!important}
+  header,.bar,.card,.saved,.modal,#app,.daycard{display:none!important}
+  #printview{display:block!important;color:#000!important;font-family:'Times New Roman',serif!important;font-size:14pt!important;line-height:1.35}
+  @page{size:A4 portrait;margin:12mm}
+}
+
+.brand{text-align:center;font-size:16px;letter-spacing:.3px;color:#D6E4EF;
+  padding:calc(8px + env(safe-area-inset-top)) 10px 7px;background:rgba(47,67,88,.9);
+  border-bottom:1px solid rgba(255,255,255,.06)}
+.brand b{color:#2FD3BE;font-weight:800;font-size:17px}
+.item[data-path]{scroll-margin-top:80px}
+.dh{flex:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#8FD9CD;
+  border-radius:9px;width:34px;height:38px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;line-height:1;cursor:grab;touch-action:none;user-select:none;margin-top:4px}
+.dh:active{cursor:grabbing;background:rgba(14,150,136,.3)}
+.item.drag{opacity:.35}
+.item.drop{outline:2px dashed #2FD3BE;outline-offset:2px;border-radius:10px}
+.chip .cx{min-width:22px;min-height:22px;display:inline-flex;align-items:center;justify-content:center}
+.reqimg{margin-top:8px}
+
+.mk{position:fixed;inset:0;z-index:130;background:#17212b;display:flex;flex-direction:column;
+  padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
+.mk-top{display:flex;align-items:center;gap:8px;padding:4px 2px 6px}
+.mk-top span{flex:1;text-align:center;font-weight:700;font-size:15px;color:#E9F1F4}
+.mk-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 2px 8px}
+.mk-tools button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#E9F1F4;
+  border-radius:10px;min-height:40px;padding:6px 10px;font-size:13.5px;cursor:pointer}
+.mk-tools button.on{background:rgba(14,150,136,.35);border-color:#2FD3BE;color:#ECFFFA}
+.mk-tools .sw{width:30px;height:30px;min-height:30px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.35)}
+.mk-tools .sw.on{border-color:#fff;box-shadow:0 0 0 2px #2FD3BE}
+.mk-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mk-stage canvas{max-width:100%;max-height:100%;touch-action:none;background:#000;border-radius:8px;
+  box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.chip .mv{color:#BFE7DF;font-weight:700;border:0;background:none;font-size:16px;line-height:1;padding:2px 3px;min-width:20px;min-height:20px;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="brand">Plane-constructor <b>by Alex Sklyarexskiy</b></div>
+<header>
+  <div><div class="ttl">План работ</div><div class="sub" id="hsub">новый проект</div></div>
+  <div class="sp"><button class="mini" onclick="openArchive()">Архив</button><button class="mini" onclick="openStats()">Статистика</button><button class="mini" onclick="openDisk()">Диск</button><button class="mini" onclick="saveJson()">Файл</button><button class="mini" onclick="loadJson()">Открыть</button><button class="mini x" onclick="resetAll()">Сбросить всё</button></div>
+</header>
+<main id="app"></main>
+<noscript><div style="margin:18px 14px;padding:16px;border:1px solid #E0A100;border-radius:14px;background:rgba(224,161,0,.12);color:#FFE9B0;font:16px/1.45 -apple-system,system-ui,sans-serif"><b>Это предпросмотр файла в приложении «Файлы» — в нём выключен JavaScript, поэтому анкета не отображается.</b><br><br>Файл исправен. Откройте его так, чтобы работал JavaScript:<br>• загрузите файл на любой хостинг/в облако с публичной ссылкой и откройте ссылку в Safari;<br>• или откройте файл в приложении, которое умеет запускать HTML (Documents, Koder, HTML Viewer и т. п.).</div></noscript>
+<div class="bar"><button class="btn ghost" onclick="doPrint()">PDF</button><button class="btn" onclick="doDocx()">Скачать Word</button></div>
+<div class="saved" id="saved">сохранено</div>
+<input type="file" id="jsonIn" accept=".json,application/json" style="display:none" onchange="readJson(this)">
+<div id="printview"></div>
+<script>
+/* ============ ДАННЫЕ ============ */
+const TASKQ=['Мобилизация персонала и техники на объект заказчика','Мобилизация персонала и техники на объект заказчика в точку А','Мобилизация персонала и техники на объект заказчика в точку Б','Разработка ППР','Установка автокрана','Демонтаж автокрана','Сооружение пандуса','Демонтаж пандуса','Демонтаж упаковки','Снятие оборудования с поддона','Кантование оборудования','Перемещение оборудования такелажным способом до места установки','Выгрузка оборудования из т/с','Погрузка оборудования на т/с','Подъём оборудования на отметку +','Транспортировка оборудования в ','Установка МПУ','Демобилизация'];
+const REQQ=['Согласовать заезд дизельного автопогрузчика в цех','Предоставить возможность бурения полов для создания анкерной точки','Очистить маршрут перемещения от стороннего хлама/оборудования/продукции','Предоставить всю техническую документацию на перемещаемое оборудование','Предоставить геоподоснову в месте установки и работы автокрана','Предоставить шеф-монтажника для курирования процесса сборки/разборки/монтажа оборудования'];
+const TECH_GROUPS=[["Доставка персонала", ["Мерседес", "Фотон", "Прицеп", "Такси", "Своим ходом"]], ["Н/Р платформы", ["Н/Р платформа 101", "Н/Р платформа 102", "Н/Р платформа 103", "Н/Р платформа 104"]], ["Погрузчики (вилочные)", ["Вилочный погрузчик 3 т", "Вилочный погрузчик 5 т", "Вилочный погрузчик 7 т", "Вилочный погрузчик 5 т электрический", "Вилочный погрузчик 10 т", "Вилочный погрузчик 12 т", "Вилочный погрузчик 16 т", "Вилочный погрузчик 25 т", "Вилочный погрузчик 32 т", "Телескопический погрузчик"]], ["Краны", ["Кран 25 т", "Кран 32 т", "Кран 50 т", "Кран 50 т ОВОЙД", "Кран 30 т Zoomlion ZTC300V532", "Кран 25 т Sany 42 м", "Кран Liebherr LTF 1060 4.1", "Кран Liebherr LTC 1055 3.1", "Кран 80 т Sany STC800T5", "Манипулятор"]], ["Борты", ["Борт 20 т / 13,6 м", "Борт 1,5 т / 4 м", "Борт 5 т / 6 м", "Борт 10 т / 8 м", "Гидроборт", "Тентованная фура"]]];
+const TECH=TECH_GROUPS.reduce((a,g)=>a.concat(g[1]),[]);
+const TECH_ALIAS={'Мерседес (авто бригады)':'Мерседес','Н/р платформа':'Н/Р платформа 101'};
+const CREW=['2+1','3+1','4+1','3+1+мастер','4+1+мастер','5+1+мастер','5+1+мастер+водитель а/п','4+1+мастер+водитель а/п','4+1+водитель а/п','2 бригады 4+1'];
+
+/* Комплектация мерседеса по умолчанию — 100 позиций, 9 категорий (Единая комплектация 2027) */
+const BASE_GROUPS=[
+ ['01 Электроинструмент и ключи',[
+  ['Перфоратор электрический, Ø20 мм, Ø40 мм, SDS-max','1 шт.'],
+  ['Угловая шлифмашина AEG, электро/аккум., Ø230 мм','1 шт.'],
+  ['Угловая шлифмашина AEG, электро/аккум., Ø125 мм','1 шт.'],
+  ['Пила циркулярная дисковая AEG','1 шт.'],
+  ['Шуруповёрт AEG + кейс + зарядка + аккумулятор','1 шт.'],
+  ['Гайковёрт AEG + кейс + зарядка + аккумулятор','1 шт.'],
+  ['Пила сабельная AEG, без аккумулятора','1 шт.'],
+  ['Ключи гаечные: 17, 19, 21, 22, 24, 27, 30, 32, 36; по 1 шт.','1 компл.'],
+  ['Набор ключей Inforce, автомобильный, 94 предмета','1 компл.'],
+  ['Набор шестигранников Г-образных, 2–19 мм','1 шт.'],
+  ['Ключ газовый СИБИРТЕХ №2, 20–50 мм, L=400 мм','1 шт.'],
+  ['Ключ разводной большой','1 шт.']]],
+ ['02 Сменная оснастка',[
+  ['Набор бит BIG BOSH, посадка 1/4″, 43 предмета','1 шт.'],
+  ['Набор головок для шуруповёрта, 1/4″, 4–14 мм','1 шт.'],
+  ['Набор головок с 6-гранными битами, 1/4″, 3–8 мм','1 шт.'],
+  ['Набор ударных головок для гайковёрта, 1/2″, 10–24 мм','1 шт.'],
+  ['Набор свёрл по металлу, 3–10 мм','1 шт.'],
+  ['Буры SDS-max, Ø20, Ø22, Ø24, Ø40 мм','7 шт.'],
+  ['Зубило пикообразное, 18×400 мм','1 шт.'],
+  ['Зубило плоское, 300×16×24 мм','1 шт.'],
+  ['Диск для циркулярной пилы','1 шт.'],
+  ['Диск для угловой шлифмашины, Ø125 мм','3 шт.'],
+  ['Диск для угловой шлифмашины, Ø230 мм','3 шт.'],
+  ['Полотна для сабельной пилы','2 шт.']]],
+ ['03 Стропальная оснастка',[
+  ['Скоба такелажная, 1 т','4 шт.'],
+  ['Скоба такелажная, 3 т','4 шт.'],
+  ['Скоба такелажная, 6,5 т','4 шт.'],
+  ['Скоба такелажная, 8,5 или 9,5 т','4 шт.'],
+  ['Скоба такелажная, 12 т','4 шт.'],
+  ['Скоба такелажная, 13,5 т','2 шт.'],
+  ['Строп текстильный круглопрядный петлевой, 6 т / 3 м','4 шт.'],
+  ['Строп текстильный круглопрядный петлевой, 4 т / 4 м','4 шт.'],
+  ['Строп текстильный круглопрядный петлевой, 6 т / 5 м','4 шт.'],
+  ['Строп текстильный круглопрядный петлевой, 6 т / 6 м','4 шт.'],
+  ['Строп текстильный круглопрядный кольцевой, 4 т / 0,8 м','4 шт.'],
+  ['Строп текстильный круглопрядный кольцевой, 4 т / 1 м','4 шт.'],
+  ['Строп текстильный круглопрядный петлевой, 6 т / 6 м, низкого качества','2 шт.'],
+  ['Строп текстильный круглопрядный петлевой, 4 т / 4 м, низкого качества','2 шт.'],
+  ['Строп текстильный круглопрядный кольцевой, 4 т / 0,8–1 м, низкого качества','2 шт.'],
+  ['Трос (оттяжки), 25 м','2 шт.'],
+  ['Подкладки текстильные синие, 250×400, t=20 мм','4 шт.'],
+  ['Подкладки текстильные розовые, 150×500, t=15 мм','4 шт.'],
+  ['Багор для продевания строп, L=1500 мм, Ø8 мм','1 шт.'],
+  ['Рым-гайка М20','4 шт.'],
+  ['Сигнальная лента, рулон','2 шт.'],
+  ['Конус сигнальный, вехи H=1,5 м (комплект)','4 шт.'],
+  ['Рация (радиостанция)','3 шт.']]],
+ ['04 Такелажная оснастка',[
+  ['Лебёдка МТМ, 0,75 т','1 шт.'],
+  ['Лебёдка МТМ, 3,2 т','1 шт.'],
+  ['Таль рычажная, 1,5 т','1 шт.'],
+  ['Домкрат GKS V5, низкоподхватный, 5 т','2 шт.'],
+  ['Домкрат НМ-10, низкоподхватный, 10 т','2 шт.'],
+  ['Тележка гидравлическая, 2–3 т; вилы L=1,15 м','1 шт.'],
+  ['Платформа поворотная ST-120, 8 роликов','1 шт.'],
+  ['Платформа поперечная, 6/8 роликов','4 шт.'],
+  ['Платформа продольная, 6/8 роликов','2 шт.'],
+  ['Стабилизаторы платформ, Ø23 мм; L=1, 2, 3 м','3 шт.'],
+  ['Брус магнитный страховочный, 150×100×300','4 шт.'],
+  ['Крюк кованый «восьмёрка», 8 т','1 шт.'],
+  ['Подъёмная пята (лом такелажный), 5 т','1 шт.'],
+  ['Подъёмная пята (лом такелажный), 3 т','1 шт.'],
+  ['Блок отводной (полиспаст), г/п 5 т','1 шт.'],
+  ['Якорь, Ø40 мм, L=340 мм','2 шт.'],
+  ['Анкер М20','4 шт.'],
+  ['Ремень стяжной, 10 т / 12 м','2 шт.'],
+  ['Ремень стяжной, 4 т / 6 м','4 шт.'],
+  ['Ремень стяжной, 4 т / 12 м','2 шт.']]],
+ ['05 Подкладочный материал',[
+  ['Лист нержавеющей стали, 1500×600 мм, t=3 мм','11 лист.'],
+  ['Фанера подкладочная, 200×300, t=4 мм','30 шт.'],
+  ['Фанера подкладочная, 200×300, t=7 мм','30 шт.'],
+  ['Фанера подкладочная, 200×300, t=20 мм','6 шт.'],
+  ['Фанера подкладочная, 200×300, t=40 мм','6 шт.'],
+  ['Брус подкладочный, 150×100, L=300 мм','8 шт.']]],
+ ['06 Слесарный инструмент',[
+  ['Пассатижи с кусачками','1 шт.'],
+  ['Молоток, 1000 г','1 шт.'],
+  ['Молоток PERI с гвоздодёром, 600 г','1 шт.'],
+  ['Кувалда, 2000 г','1 шт.'],
+  ['Труба/плечо, L=1 м','1 шт.'],
+  ['Ножовка по дереву, L=500 мм','1 шт.'],
+  ['Топор','1 шт.'],
+  ['Монтировка-гвоздодёр, 600 мм','1 шт.'],
+  ['Монтировка-гвоздодёр, 1000 мм','1 шт.'],
+  ['Ножницы по металлу','1 шт.'],
+  ['Болторез, L=750 мм','1 шт.'],
+  ['Лом строительный, Ø30 мм','1 шт.']]],
+ ['07 Вспомогательная оснастка',[
+  ['Лестница алюминиевая раскладная, 4 м','1 шт.'],
+  ['Маркер белый, 7 мм','2 шт.'],
+  ['Маркер чёрный, 4 мм','2 шт.'],
+  ['Рулетка механическая, L=5 м','1 шт.'],
+  ['Уровень строительный с магнитом, 600 мм','2 шт.'],
+  ['Разметочная нить с краской, L=5 м','1 шт.'],
+  ['Саморезы, ассортимент, L=40–90 мм','100 шт.'],
+  ['Лопата совковая','1 шт.'],
+  ['Щётки: грубая + мягкая','2 шт.']]],
+ ['08 Освещение',[
+  ['Удлинитель, 220 В, 30 м','1 шт.'],
+  ['Фонарь на стойке, светодиодный','1 шт.'],
+  ['Фонарь налобный, светодиодный','5 шт.']]],
+ ['09 СИЗ',[
+  ['Каска оранжевая','5 шт.'],
+  ['Перчатки строительные, текстильные','10 пар.'],
+  ['Плащ-дождевик','5 шт.']]]
+];
+
+/* Инвентарь в наличии (по скринам склада) — для разделов «дополнительно» и погрузки */
+const CAT_GROUPS=[["Инструменты и расходная оснастка", ["Багор — L = 2500 мм", "Бур для перфоратора — Ø20 мм", "Воронка для розлива", "Гайковёрт", "Головка торцевая — Посадка 1/4″, шестигранная 8 мм", "Ключ рожковый — 22 мм", "Ключи гаечные рожковые / накидные — 19 и 22 мм", "Ключи гаечные рожковые / накидные — 8–32 мм", "Лопата — Тип не указан", "Лопата снеговая", "Лопата совковая", "Молоток — Обычный", "Молоток — С гвоздодёром, 600 г", "Монтировка-гвоздодёр — L = 600–1000 мм", "Набор автомобильного инструмента — Inforce, 94 предмета", "Набор автомобильного инструмента — Ключи и головки, состав уточнить", "Набор бит для шуруповёрта — Посадка 1/4″, 43 предмета (BIG BOSH)", "Набор бит для шуруповёрта — Под саморезы, набор", "Набор свёрл по металлу — Ø3–6 мм", "Нож — Канцелярский", "Нож — Для резки шланга", "Перфоратор — Под бур Ø20 мм", "Якорь для лебедки L=350мм — ф=38мм шестигранник", "Анкер клиновой — М20, L = 200 мм под бур и рым-гайку М20", "Пила дисковая", "Рулетка", "Трещотка с набором головок — Стандартный набор", "Угловая шлифовальная машина (УШМ) — Диск Ø230 мм", "Удлинитель электрический — L = 100 м", "Уровень строительный — L = 1000–1500 мм", "Устройство пускозарядное — Для аккумулятора", "Шуруповёрт — AEG, кейс, зарядка, аккумулятор"]], ["Такелажное и подъёмно-транспортное оборудование", ["Домкрат реечный — 5т", "Домкрат — 5т, GKS", "Домкрат — 5т, GKS, никелированный", "Домкрат — 8т, TG-80", "Домкрат — 10т, HM-10", "Домкрат — 15т, GKS", "Домкрат — 15т / 30т, TOR", "Домкрат — 25т, HM-25", "Пневмоподушки (пневмо-домкрат) — 10 т-2шт, 20т-2шт", "Каток такелажный (поперечная платформа) — 8 роликов Ø85 мм, г/п в паре 24т", "Каток такелажный (поперечная платформа) — 6 роликов Ø85 мм, г/п в паре 12т", "Каток такелажный (продольная платформа) — 8 роликов Ø85 мм, г/п в паре 16т", "Каток такелажный (продольная платформа) — 6 роликов Ø85 мм, г/п в паре 12т", "Каток такелажный (продольная платформа) — 6 роликов Ø120 мм, г/п в паре 24т", "Такелажная платформа поворотная — 16 роликов Ø110 мм, г/п 24т", "Такелажная платформа поворотная — 12 роликов Ø85 мм, г/п 12т", "Такелажная платформа поворотная — 4 роликов Ø85 мм, г/п 4т", "Такелажная платформа поворотная (для ЧПП) — 12 роликов Ø85 мм, г/п 12т", "Такелажная платформа поворотная (для ЧПП) — 8 роликов Ø85 мм, г/п 12т (никелированная)", "Такелажная платформа поворотная (для ЧПП) — 4 ролика Ø85 мм, г/п 4т (никелированная)", "Каток такелажный (поперечная платформа) для ЧПП — 6 роликов Ø85 мм, г/п в паре 12т", "Каток такелажный (поперечная платформа) для ЧПП — 6 роликов Ø85 мм, г/п в паре 12т, никелированный", "Ролик запасной — полиуретан, Ø85 мм", "Ролик запасной — полиуретан, Ø110 мм", "Лебёдка (МТМ) — 0,75 т", "Лебёдка (МТМ) — 3,2 т", "Лебёдка (МТМ) — 5,4 т", "Лом такелажный — 3 т", "Лом такелажный — 5 т", "Лом такелажный (для ЧПП) — 3т (обмотанные скотчем ролики)", "Мобильное подъёмное устройство (МПУ) — 2 т + ящик с инструментом", "Мобильное подъёмное устройство (МПУ) — 5 т, балка 4 м + ящик с инструментом", "Мобильное подъёмное устройство (МПУ) — 10 т, балка 7 м + ящик с инструментом", "Мобильное подъёмное устройство (МПУ) — 10 т, балка 3,6 м + ящик с инструментом", "Тележка гидравлическая (рохля) — 2,5т / вилы 2000 мм", "Тележка гидравлическая (рохля) — 2-3 т / вилы 1150 мм", "Тележка гидравлическая (рохля) — 5 т / вилы 1150 мм", "Тележка гидравлическая (рохля) — 5 т / вилы 2500 мм", "Тележка гидравлическая (рохля) — 4 т / вилы 2000 мм", "Тележка гидравлическая (рохля) нержавеющая — 2,5 т / вилы 1150 мм, для ЧПП", "Штабелёр — 2 т / H = 1600 мм", "Штабелёр — 2 т / H = 3000 мм"]], ["Грузозахватные приспособления и такелажная оснастка", ["Аппарель — Оранжевая, от трала 102", "Аппарель — Жёлтая", "Блок отводной (полиспаст) — 3 т", "Блок отводной (полиспаст) — 5 т", "Вал стальной, полнотелый — Ø30 мм", "Вал стальной, полнотелый — Ø50 мм", "Вал стальной, полнотелый — Ø60 мм", "Вал стальной, полнотелый — Ø70 мм", "Вал стальной, полнотелый — Ø80 мм", "Вал стальной, полнотелый — Ø90 мм", "Вал-стабилизатор Ø=20-23мм — L = 2000 мм", "Захват контейнерный — 12 т", "Захват трубный ЗТ-Б-4,0 (скоба) — 4 т", "Подкладка резиновая / силиконовая", "Оттяжки — L=10-30м", "Подкладка текстильная — широкая, оранжевая 350х600", "Подкладка текстильная — узкая, синяя 250х300", "Такелажные ремни для грузчиков — пара на 2 чел.", "Ремень стяжной — 5 т / 6 м", "Ремень стяжной — 5 т / 12 м", "Ремень стяжной — 10 т / 6 м", "Ремень стяжной — 10 т / 10 м", "Рым-гайка — М20", "Рым-петля — М24", "Рым-болт М80", "Рым-болт М48х50", "Рым-болт М48х70", "Рым-болт М42", "Рым-болт М36", "Рым-болт М30", "Рым-болт М27", "Рым-болт М24", "Рым-болт М22", "Рым-болт М20", "Рым-болт М18", "Рым-болт М16", "Рым-болт М12", "Рым-болт М10", "Рым-болт М8", "Рым-петля М 48 (20т) красн. — 20т", "Рым-петля М36х54 (8т) желт. — 8т", "Рым-петля М30х35 (5.3т) желт. — 5,3т", "Рым-петля М24х30 (3.15т) син. — 3,15т", "Рым-петля М20х33 (2т) зелен. — 2т", "Рым-петля М42", "Рым-петля М30", "Рым-петля М20", "Рым-петля М16", "Скоба такелажная — 1,0 т", "Скоба такелажная — 3,25 т", "Скоба такелажная — 4,75 т", "Скоба такелажная — 6,5 т", "Скоба такелажная — 8,5 т", "Скоба такелажная — 9,5 т", "Скоба такелажная — 12,5 т", "Скоба такелажная — 13,5 т", "Скоба такелажная — 17 т", "Скоба такелажная — 25 т", "Скоба такелажная — 35 т", "Скоба такелажная — 55 т", "Скоба такелажная прямая — 8–12 т, точную г/п уточнить", "Строп 4т/0,8м Лента", "Строп 4т/4м (Лента)", "Строп 4т/6м (Лента)", "Строп 6т/3м (Лента)", "Строп 6т/4м (Лента)", "Строп 6т/6м (Лента)", "Строп 10т/6м (Лента)", "Строп КСК 4т/0,8м кольцо", "Строп КСК 4т-6т/1м кольцо", "Строп КСКп 4т/4м", "Строп КСКп 6т/3м", "Строп КСКп 6т/5м", "Строп КСКп 6т/6м", "Строп СТКк 10т/1,5м кольцо", "Строп КСКп 10т/1,5м", "Строп КСКп 10т/6м", "Строп КСКп 10т/10м", "Строп КСКп 15т/4м", "Строп КСКп 20т/6м", "Строп КСКп 30т/3м", "Строп КСКп 30т/10м", "Строп КСКп 30т/1,6м", "Строп КСКп 50т/2м", "Строп цепной 1СЦ 3,15т/4м", "Строп цепной 1СЦ 5,3т/5м NEW", "Строп цепной 1СЦ 5,3т/4м", "Строп цепной 1СЦ 5,3т/3м", "Строп цепной 1СЦ 8т/3м", "Строп цепной 1СЦ 8т/6м", "Строп цепной 4СЦ 17т/4м", "Строп СТП 3т/12м ДД", "Строп 4СТП 3,15т/12м ДД", "Строп 4СТП 8,3т/12м ДД", "Строп 4СТП 5,3т/12м ДД", "Строп КСК 5т/1м", "Строп КСК 4т/1м", "Строп КСКп 4т/6,0м", "Строп КСКп 5т/6м", "Каретка — 5 т", "Каретка — 10 т", "Таль цепная ТРШ (голубая) — 2т/9м", "Таль цепная JETLift (белая) — 3т/6м", "Таль цепная JETLift (белая) — 5т/6м", "Таль цепная JETLift (белая) — 5т/9м", "Таль цепная GEARSEN (синяя) — 10т/9м", "Таль цепная HSZ-A (жёлтая) — 5т/6м", "Таль цепная ОРАНЖ, круглый корпус — 3т/3м", "Таль цепная JETLift (белая) — 1,5т/9м", "Таль цепная ТРШ (красная) — 30т/6м", "Таль цепная б/н — 20т/6м", "Таль цепная (новая OCALIFT) — 3т/12м", "Таль цепная (новая Gigant) — 5т/6м", "Таль цепная GEARSEN HSZ-C — 5т/12м", "Таль цепная (новая Gigant) — 10т/12м", "Таль цепная (новая OCALIFT NORMA) ЧПП — 5т/3м", "Каретка цепная (новая OCALIFT) ЧПП — 5т/3м", "Таль цепная ЧПП — 2т/6м", "Каретка цепная ЧПП — 2т/6м", "Каретка (старая) — 5т/3-6м", "Траверса ТЛ-5,0.2600", "Траверса ТЛ-10т 2658", "Траверса ТРР-15 пространственная", "Траверса ТЛ-20,0.3200", "Траверса ТЛ-30 3000", "Траверса ТЛ-30.4508", "Траверса ТРР 30.5700", "Траверса ТРР 30,0.4000"]], ["Средства подмащивания", ["Лестница-стремянка — 3–5 м", "Лестница-стремянка — складная, высота не указана", "Система PERI", "Вышка ТУРА 7 м", "Привязь страховочная — с верёвкой 5 м и карабинами", "Привязь страховочная — с верёвкой 10 м и карабинами"]], ["РАБОТА С ПЛОЩАДКОЙ", ["Площадка грузоподъемная выносная ПГПВ-20 — С перилами", "Траверса ТЛ-10т 2658", "Ремень стяжной — 5 т / 6 м", "Ремень стяжной — 5 т / 12 м", "Ремень стяжной — 10 т / 6 м", "Ремень стяжной — 10 т / 10 м", "Строп цепной 1СЦ 3,15т/4м", "Привязь страховочная — с верёвкой 5 м и карабинами", "Привязь страховочная — с верёвкой 10 м и карабинами"]], ["КЛЕТЬ", ["Штабелёр — 2 т / H = 1600 мм", "Штабелёр — 2 т / H = 3000 мм", "Европаллет — 1200x800x144мм", "Брус — 100 × 100 × 500 мм", "Брус — 150 × 100 × 1000 мм", "Брус — 150 × 100 × 1500 мм", "Брус — 150 × 100 × 2000 мм", "Брус — 150 × 100 × 2500 мм", "Брус — 150 × 100 × 3000 мм", "Брус магнитный (страховочный) — t=80мм", "Профтруба 100×100×5×2000 мм", "Профтруба 100×100×5×3000 мм", "Профтруба 100×100×5×4000 мм", "Профтруба — 120 × 120 мм, t=7мм", "Профтруба — 150 × 150 мм, t=5мм", "Профтруба — 200 × 200 мм, t=10мм", "Мобильное подъёмное устройство (МПУ) — 2 т + ящик с инструментом", "Мобильное подъёмное устройство (МПУ) — 5 т, балка 4 м + ящик с инструментом", "Мобильное подъёмное устройство (МПУ) — 10 т, балка 7 м + ящик с инструментом", "Мобильное подъёмное устройство (МПУ) — 10 т, балка 3,6 м + ящик с инструментом", "Фанера — 1500 × 600 × 12 мм", "Фанера — 1500 × 600 × 21 мм", "Фанера — 1500 × 1500 × 12 мм", "Фанера — 1500 × 1500 × 21 мм", "Фанера — 3000 × 1500 × 21 мм", "Фанера — 3000 × 1500 × 12 мм", "Фанера ламинированная (в плёнке, для ЧПП) — 1500 × 600 × 21 мм", "Фанера ламинированная (в плёнке, для ЧПП) — 1500 × 1500 × 21 мм", "Фанера ламинированная (в плёнке, для ЧПП) — 3000 × 1500 × 21 мм", "Фанера подкладочная — 300 × 200 × 4-7 мм", "Фанера подкладочная — 300 × 200 × 40 мм", "Фанера — 1000 × 600 × 21 мм", "Фанера — 2400 × 1200 × 21 мм", "Фанера ламинированная — 1500 × 600 × 21 мм", "Фанера ламинированная — от 300 × 300 мм, толщина 21 мм", "Фанера подкладочная — 300 × 200 × 5 мм", "Фанера подкладочная — 300 × 200 мм, толщина не указана", "Фанера подкладочная — тонкая, размер не указан"]], ["Материалы и крепёж", ["Брус — 100 × 100 × 500 мм", "Брус — 150 × 100 × 1000 мм", "Брус — 150 × 100 × 1500 мм", "Брус — 150 × 100 × 2000 мм", "Брус — 150 × 100 × 2500 мм", "Брус — 150 × 100 × 3000 мм", "Фанера — 1500 × 600 × 12 мм", "Фанера — 1500 × 600 × 21 мм", "Фанера — 1500 × 1500 × 12 мм", "Фанера — 1500 × 1500 × 21 мм", "Фанера — 3000 × 1500 × 21 мм", "Фанера — 3000 × 1500 × 12 мм", "Фанера ламинированная (в плёнке, для ЧПП) — 1500 × 600 × 21 мм", "Фанера ламинированная (в плёнке, для ЧПП) — 1500 × 1500 × 21 мм", "Фанера ламинированная (в плёнке, для ЧПП) — 3000 × 1500 × 21 мм", "Фанера подкладочная — 300 × 200 × 4-7 мм", "Фанера подкладочная — 300 × 200 × 40 мм", "Брус магнитный (страховочный) — t=80мм", "Доска деревянная — 40 × 150 × 3000 мм", "Европаллет — 1200x800x144мм", "Лист нержавеющей стали, металл — 1500 × 600 × 3 мм", "Лист нержавеющей стали, металл — 1500 × 1500 × 3 мм", "Лист нержавеющей стали, металл (для ЧПП) — 1500 × 1500 × 3 мм", "Лист нержавеющей стали, металл (для ЧПП) — 1500 × 600 × 3 мм", "Лист пеноплекса — 1500х600", "Лист полипропилена (ПП) — 1500 × 600 × 3 мм", "Лист полипропилена (ПП) — 1500 × 600 × 6 мм", "Лист полипропилена (ПП) — 3000 × 1500 × 3 мм", "Лист полипропилена (ПП) — 3000 × 1500 × 6 мм", "Оргалит — 2440 × 1220 × 3 мм", "Оргалит — 3000 × 1500 × 3 мм", "Плёнка стрейч", "Реагент-соль — противогололёдный, 25 кг", "Аэродромная плита ПАГ-18 — 6000 × 2000 × 180 мм, 5,4 т", "Дорожная плита ПДП — 3000 × 1750 × 170 мм, 2,2 т", "Дорожная плита ПДП (с трещинами) — 3000 × 1750 × 170 мм, 2,2 т", "Тент — 10 × 12 м", "Профтруба 100×100×5×2000 мм", "Профтруба 100×100×5×3000 мм", "Профтруба 100×100×5×4000 мм", "Профтруба — 120 × 120 мм, t=7мм", "Профтруба — 150 × 150 мм, t=5мм", "Профтруба — 200 × 200 мм, t=10мм", "Фанера — 1000 × 600 × 21 мм", "Фанера — 2400 × 1200 × 21 мм", "Фанера ламинированная — 1500 × 600 × 21 мм", "Фанера ламинированная — от 300 × 300 мм, толщина 21 мм", "Фанера подкладочная — 300 × 200 × 5 мм", "Фанера подкладочная — 300 × 200 мм, толщина не указана", "Фанера подкладочная — тонкая, размер не указан", "Швеллер — №10, L = 2000 мм", "Швеллер — 60–80 мм, L = 2400 мм"]], ["СИЗ, ЧПП и защитные материалы", ["Бахилы для ЧПП", "Комбинезон для ЧПП — L, XL, 2XL, 3XL", "Комплект СИЗ для ЧПП — 1 шт. на бригаду", "Маска для ЧПП", "Мат липкий — 900 × 600 мм", "Материал протирочный — синий", "Перчатки нитриловые", "Плёнка защитная армированная", "Плёнка полиэтиленовая (ПЭ) — 200 мкм, 1,5 × 100 м", "Плёнка полиэтиленовая (ПЭ) — 200 мкм, 2 × 100 м", "Лента ПВХ", "Лента ФУМ", "Фильтр магистральный — ARIACOM APF117H", "Хомут болтовой усиленный — для шланга ДУ32", "Соединение ремонтное «ёлочка» — 32 × 32 мм", "Стойка распорная телескопическая — 1450–1800 мм", "Раствор IPA + ДИ-вода — 10%, 20 л", "Шланг — ДУ32, L = 50 м", "Штуцер — G1, Ø32 мм", "Штуцер — 1 1/2″, Ø32 мм", "Скотч металлизированный", "Скотч плотный", "Скотч прозрачный", "Салфетки Puretech — W68", "Салфетки Puretech — P823", "Скотч красный", "Спирт для протирки оборудования — 5 л", "Шапочка для ЧПП"]], ["Прочее оборудование и инвентарь", ["Датчик удара — 10 g", "Датчик удара — 15 g", "Датчик удара — 25 g", "Датчик удара — 37 g", "Знак безопасности — «Осторожно, работает кран»", "Знак безопасности — прочие знаки (вид уточнить)", "Бордюрный заезд", "Ключ от ящика — для дока", "Лента сигнальная", "Мешок мусорный — 120 л", "Пылесос — Kärcher, щётка, щелевая насадка", "Распылитель (пульверизатор) — 0,5–1 л", "Рация"]]];
+const VARS={'МПУ-10':['балка 3 м','балка 7 м']};
+/* ограничение количества по складу: позиция -> максимум, шт */
+const LIMITS={"Траверса ТЛ-5,0.2600": 2, "Траверса ТЛ-10т 2658": 4, "Траверса ТРР-15 пространственная": 1, "Траверса ТЛ-20,0.3200": 2, "Траверса ТЛ-30 3000": 4, "Траверса ТЛ-30.4508": 2, "Траверса ТРР 30.5700": 2, "Траверса ТРР 30,0.4000": 1};
+const INVOPEN={};
+function invTogg(el){INVOPEN[el.dataset.gk]=el.open}
+
+const SECTIONS=[
+ {k:'check',t:'Проверить в мерседесе',note:'Только по «Единой комплектации» — что должно лежать в мерседесе'},
+ {k:'add',t:'Грузить в мерседес дополнительно',note:''},
+ {k:'hire',t:'Грузить на наёмный борт',note:''},
+ {k:'board',t:'Грузить в борт',note:''},
+ {k:'tr401',t:'Грузить в прицеп 401',note:''},
+ {k:'trawl',t:'Грузить на трал',note:''},
+ {k:'manip',t:'Грузить в манипулятор',note:''},
+ {k:'hydro',t:'Грузить в гидроборт',note:''}
+];
+const INV_KEYS=SECTIONS.map(s=>s.k);
+
+/* ============ СОСТОЯНИЕ ============ */
+const KEY='plan_rabot_v6';
+const ARCH_KEY='plan_rabot_archive_v1';
+const DISK_KEY='plan_rabot_disk_v1';
+function lsGet(){try{return localStorage.getItem(KEY)||localStorage.getItem('plan_rabot_v3')||localStorage.getItem('plan_rabot_v2')||localStorage.getItem('plan_rabot_v1')}catch(e){return null}}
+function lsSet(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+function emptyInv(){const o={};INV_KEYS.forEach(k=>o[k]=[]);return o}
+function freshShift(){return{hours:'8 ч',works:[],equipIdx:[],equipTxt:'Согласно перечню',crew:'4+1',loaders:0,tech:[],inv:emptyInv(),note:''}}
+function blank(){return{num:'',gip:'',points:[{label:'Точка А',addr:'',coords:''}],tasks:[],eq:[{name:'',dim:'',kg:'',qty:'1'}],start:'',end:'',risks:[],req:[],days:[{shifts:[freshShift()]}],crews:[],photos:[],pdfs:[]}}
+function fixRes(a){if(!Array.isArray(a))return[];a.forEach(t=>{if(t.qty==null)t.qty=1;if(t.note==null)t.note=''});return a}
+function migrate(s){
+  if(!s||typeof s!=='object')s=blank();
+  ['num','gip','start','end'].forEach(k=>{if(typeof s[k]!=='string')s[k]=s[k]?String(s[k]):''});
+  if(!Array.isArray(s.points))s.points=[{label:'Точка А',addr:'',coords:''}];
+  if(!Array.isArray(s.tasks))s.tasks=[];
+  if(!Array.isArray(s.req))s.req=[];
+  s.req=s.req.map(t=>(typeof t==='string')?{t:t,img:'',w:0,h:0,cap:''}:((t&&typeof t==='object')?{t:String(t.t||''),img:String(t.img||''),w:+t.w||0,h:+t.h||0,cap:String(t.cap||'')}:{t:'',img:'',w:0,h:0,cap:''}));
+  if(!Array.isArray(s.risks))s.risks=[];
+  s.tasks=s.tasks.filter(t=>String(t).trim()!=='');
+  s.req=s.req.filter(r=>String(r.t||'').trim()!==''||r.img);
+  s.risks=s.risks.filter(t=>String(t).trim()!=='');
+  if(!Array.isArray(s.eq))s.eq=[{name:'',dim:'',kg:'',qty:'1'}];
+  if(!Array.isArray(s.photos))s.photos=[];
+  if(!Array.isArray(s.pdfs))s.pdfs=[];
+  if(!Array.isArray(s.crews))s.crews=[];
+  if(!Array.isArray(s.days)||!s.days.length)s.days=[{shifts:[freshShift()]}];
+  s.days.forEach(d=>{
+    if(!Array.isArray(d.shifts)||!d.shifts.length)d.shifts=[freshShift()];
+    d.shifts.forEach(sh=>{
+      sh.hours=sh.hours||'8 ч'; if(!Array.isArray(sh.works))sh.works=[];
+      if(!Array.isArray(sh.equipIdx))sh.equipIdx=[]; if(sh.equipTxt==null)sh.equipTxt='Согласно перечню';
+      if(!sh.crew)sh.crew='4+1'; sh.loaders=+sh.loaders||0; sh.tech=fixRes(sh.tech); if(sh.note==null)sh.note='';
+      sh.tech.forEach(t=>{const m=TECH_ALIAS[String(t.name)];if(m)t.name=m});
+      if(Array.isArray(sh.inv)){const old=sh.inv;sh.inv=emptyInv();sh.inv.add=old}
+      if(!sh.inv||typeof sh.inv!=='object')sh.inv=emptyInv();
+      INV_KEYS.forEach(k=>{if(!Array.isArray(sh.inv[k]))sh.inv[k]=[];fixRes(sh.inv[k])});
+    });
+  });
+  return s;
+}
+let S=migrate(JSON.parse(lsGet()||'null')||blank());
+let saveT,ft;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{lsSet(JSON.stringify(S));flash();syncHead()},350)}
+function flash(){const e=document.getElementById('saved');if(!e)return;e.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>e.classList.remove('on'),1000)}
+function syncHead(){const el=document.getElementById('hsub');if(!el)return;let n=0;S.days.forEach(d=>n+=d.shifts.length);
+  el.textContent=(S.num||'новый проект')+' · '+S.days.length+' дн. · '+n+' смен'}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function setPath(p,i,v){S[p][i]=v;save()}
+function delItem(p,i){S[p].splice(i,1);render();save()}
+function delTech(di,si,i){S.days[di].shifts[si].tech.splice(i,1);render();save()}
+function moveTech(di,si,i,d){const a=S.days[di].shifts[si].tech;const j=i+d;if(j<0||j>=a.length)return;const t=a[i];a[i]=a[j];a[j]=t;render();save()}
+function delInv(k,di,si,i){S.days[di].shifts[si].inv[k].splice(i,1);render();save()}
+function worksStr(sh){const w=(sh.works||[]).map(x=>String(x).trim()).filter(Boolean);return w.map((x,i)=>(i+1)+'. '+x).join('\n')}
+function equipStr(D,sh){if(sh.equipIdx&&sh.equipIdx.length){const rows=sh.equipIdx.map(k=>D.eq[k]).filter(Boolean);
+    return rows.length?rows.map(e=>[e.name,
+      e.dim?e.dim+(e.du?' '+e.du:''):'',
+      e.kg?e.kg+(e.ku?' '+e.ku:''):'',
+      e.qty].filter(Boolean).join(', ')).join('\n'):'Согласно перечню'}
+  return sh.equipTxt||'Согласно перечню'}
+function resStr(arr){return (arr||[]).map(t=>t.name+' – '+t.qty+' шт'+(t.note?' ('+t.note+')':'')).join('\n')}
+function invBlocks(sh){const out=[];SECTIONS.forEach(s=>{const a=(sh.inv&&sh.inv[s.k])||[];if(!a.length)return;
+  out.push({h:s.t,items:a.map(t=>t.name+(t.note?' ('+t.note+')':'')+' – '+t.qty+' шт')})});return out}
+function invStr(sh){return invBlocks(sh).map(b=>b.h+':\n'+b.items.map(i=>'  '+i).join('\n')).join('\n')}
+function addrLines(d){const ps=(d.points||[]).filter(p=>((p.addr||'')+(p.coords||'')).trim());
+  if(!ps.length)return[];if(ps.length===1)return[ps[0].addr||ps[0].coords];
+  return ps.map(p=>(p.label?p.label+': ':'')+(p.addr||p.coords))}
+
+/* ============ АРХИВ, СТАТИСТИКА, ДИСК ============ */
+function archGet(){try{return JSON.parse(localStorage.getItem(ARCH_KEY)||'[]')}catch(e){return[]}}
+function archSet(a){try{localStorage.setItem(ARCH_KEY,JSON.stringify(a))}catch(e){alert('Не хватает места в браузере — очистите старые планы')}}
+function planLabel(P){const d=P.days?P.days.length:0;return (P.num||'Без номера')+' · '+(P.updatedAt?String(P.updatedAt).slice(0,10):'—')+' · '+d+' дн.'}
+function saveToArchive(){
+  if(!S.num||!S.num.trim()){if(!confirm('Номер проекта пуст. Всё равно сохранить в архив?'))return}
+  S.updatedAt=new Date().toISOString();
+  const a=archGet();
+  const copy=JSON.parse(JSON.stringify(S));
+  const id=S.pid||copy.pid||(copy.pid='p'+Date.now());
+  S.pid=id;
+  const i=a.findIndex(x=>x.pid===id);
+  if(i<0)a.unshift({...copy,pid:id,savedToArchive:new Date().toISOString()});else a[i]=copy;
+  archSet(a);
+  // отправка на Яндекс.Диск, если настроен
+  if(diskCfg().token) diskUpload(id,copy).then(()=>flash()).catch(e=>console.warn(e));
+  flash();
+}
+function openArchive(){
+  sheet('Архив планов',(box,draw)=>{
+    const a=archGet();
+    let html='<button class="btn" id="archSave" style="margin-bottom:12px">Сохранить текущий план в архив</button>';
+    if(!a.length)html+='<div class="hint">Архив пуст. Сохраните план, чтобы потом открыть его без повторного заполнения.</div>';
+    a.forEach((P,i)=>{
+      const tot=(P.days||[]).reduce((s2,d)=>s2+(d.shifts||[]).length,0);
+      html+=`<div class="opt"><div class="ln"><div style="flex:1">${esc(P.num||'Без номера')}<div class="hint">${esc(P.updatedAt?String(P.updatedAt).slice(0,10):'—')} · ${(P.days||[]).length} дн. / ${tot} смен</div></div>
+      <button class="mini" data-open="${i}">Открыть</button><button class="mini x" data-del="${i}">×</button></div></div>`;
+    });
+    box.innerHTML=html;
+    box.querySelector('#archSave').onclick=()=>{saveToArchive();draw()};
+    box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+      S=migrate(JSON.parse(JSON.stringify(a[+b.dataset.open])));render();save();
+      const sh=box.closest('.sheet');if(sh&&sh.parentNode)sh.parentNode.remove();
+    });
+    box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+      if(!confirm('Удалить этот план из архива?'))return;
+      const arr=archGet();arr.splice(+b.dataset.del,1);archSet(arr);draw();
+    });
+  });
+}
+function allPlans(){
+  const a=archGet().slice();
+  const cur=S&&S.num?JSON.parse(JSON.stringify(S)):null;
+  if(cur){cur.pid=cur.pid||'__current';cur.updatedAt=cur.updatedAt||new Date().toISOString();a.push(cur)}
+  return a;
+}
+function openStats(){
+  sheet('Статистика по инвентарю',(box,draw)=>{
+    const a=allPlans();
+    let from='',to='';
+    const calc=()=>{
+      const f=from?new Date(from):null, t=to?new Date(to+'T23:59:59'):null;
+      const plans=a.filter(P=>{
+        const d=new Date(P.updatedAt||P.savedToArchive||0);
+        if(f&&d<f)return false; if(t&&d>t)return false; return true;
+      });
+      const map={};let shifts=0;
+      plans.forEach(P=>(P.days||[]).forEach(d=>(d.shifts||[]).forEach(sh=>{
+        shifts++;
+        INV_KEYS.forEach(k=>((sh.inv&&sh.inv[k])||[]).forEach(it=>{
+          const key=k+'|'+it.name;
+          if(!map[key])map[key]={sec:k,name:it.name,plans:new Set(),qty:0,uses:0};
+          map[key].plans.add(P.pid||P.num);map[key].qty+= +it.qty||0;map[key].uses++;
+        }));
+      })));
+      const rows=Object.values(map).sort((x,y2)=>y2.uses-x.uses||x.name.localeCompare(y2.name));
+      return {plans:plans.length,shifts,rows};
+    };
+    const paint=()=>{
+      const r=calc();
+      let html=`<div class="row" style="margin-bottom:12px"><input type="date" id="stFrom" value="${from}"><input type="date" id="stTo" value="${to}"></div>
+        <div class="hint" style="margin-bottom:10px">Период пустой — считаем все сохранённые планы. Планов: <b>${r.plans}</b>, смен: <b>${r.shifts}</b>.</div>`;
+      if(!r.rows.length)html+='<div class="hint">Пока нет сохранённых планов в архиве.</div>';
+      let cur='';
+      r.rows.forEach(x=>{
+        const sn=(SECTIONS.find(q=>q.k===x.sec)||{}).t||x.sec;
+        if(sn!==cur){cur=sn;html+=`<div class="gttl">${esc(sn)}</div>`}
+        html+=`<div class="opt"><div class="ln"><div><b>${esc(x.name)}</b><div class="hint">в планах: ${x.plans.size} · раз выбрано: ${x.uses} · суммарно: ${x.qty} шт</div></div></div></div>`;
+      });
+      box.innerHTML=html;
+      box.querySelector('#stFrom').onchange=e=>{from=e.target.value;paint()};
+      box.querySelector('#stTo').onchange=e=>{to=e.target.value;paint()};
+    };
+    paint();
+  });
+}
+function diskCfg(){try{return JSON.parse(localStorage.getItem(DISK_KEY)||'{}')}catch(e){return{}}}
+function diskSet(o){try{localStorage.setItem(DISK_KEY,JSON.stringify(o))}catch(e){}}
+function samePath(){return 'app:/plan_rabot/'}
+function openDisk(){
+  const c=diskCfg();
+  sheet('Яндекс.Диск — облачное хранение',(box,draw)=>{
+    box.innerHTML=`
+      <div class="hint" style="margin-bottom:10px">Нужен OAuth-токен Яндекс.Диска (инструкция в файле «Инструкция_портал.pdf»). Токен хранится только в вашем браузере и передаётся сервису Яндекс.Диска.</div>
+      <label class="f">OAuth-токен</label><input id="dkTok" value="${esc(c.token||'')}" placeholder="Вставьте токен" />
+      <label class="f">Папка на диске</label><input id="dkPath" value="${esc(c.path||'app:/plan_rabot')}" />
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost sm" id="dkSave">Сохранить настройки</button><button class="btn sm" id="dkPull">Загрузить планы с диска</button></div>
+      <div class="hint" id="dkMsg" style="margin-top:10px"></div>`;
+    box.querySelector('#dkSave').onclick=()=>{diskSet({token:box.querySelector('#dkTok').value.trim(),path:box.querySelector('#dkPath').value.trim()||'app:/plan_rabot'});box.querySelector('#dkMsg').textContent='Сохранено.'};
+    box.querySelector('#dkPull').onclick=async()=>{diskSet({token:box.querySelector('#dkTok').value.trim(),path:box.querySelector('#dkPath').value.trim()||'app:/plan_rabot'});
+      const m=box.querySelector('#dkMsg');m.textContent='Загрузка…';
+      try{const n=await diskPullAll();m.textContent='Загружено планов: '+n;render()}catch(e){m.textContent='Ошибка: '+e.message}};
+  });
+}
+async function diskUpload(id,plan){
+  const c=diskCfg();if(!c.token)return;
+  const base='https://cloud-api.yandex.net/v1/disk/resources';
+  const hdr={Authorization:'OAuth '+c.token};
+  await fetch(base+'?path='+encodeURIComponent(c.path)+'&overwrite=true',{method:'PUT',headers:hdr});
+  const up=await fetch(base+'/upload?path='+encodeURIComponent(c.path+'/'+id+'.json')+'&overwrite=true',{headers:hdr});
+  if(!up.ok)throw new Error('upload URL '+up.status);
+  const j=await up.json();
+  await fetch(j.href,{method:'PUT',body:JSON.stringify(plan),headers:{'Content-Type':'application/json'}});
+}
+async function diskPullAll(){
+  const c=diskCfg();if(!c.token)throw new Error('нет токена');
+  const hdr={Authorization:'OAuth '+c.token};
+  const r=await fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(c.path)+'&limit=100&fields=_embedded.items.name,_embedded.items.path',{headers:hdr});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  const items=((j._embedded&&j._embedded.items)||[]).filter(x=>x.name.endsWith('.json'));
+  const a=archGet();let n=0;
+  for(const it of items){
+    const d=await fetch('https://cloud-api.yandex.net/v1/disk/resources/download?path='+encodeURIComponent(it.path),{headers:hdr});
+    if(!d.ok)continue;
+    const dd=await d.json();
+    const txt=await (await fetch(dd.href)).text();
+    try{const P=migrate(JSON.parse(txt));const idx=a.findIndex(x=>x.pid===P.pid);if(idx<0)a.push(P);else a[idx]=P;n++}catch(e){}
+  }
+  archSet(a);return n;
+}
+/* ============ РЕНДЕР ============ */
+function card(title,body,badge){
+  return `<section class="card"><h2 onclick="this.parentNode.classList.toggle('closed')"><span class="n">${badge}</span>${title}<span class="caret">▾</span></h2><div class="body">${body}</div></section>`;
+}
+function listEditor(items,path,ph){
+  if(!items.length)return '<div class="hint">Пока пусто — добавьте из быстрого набора или кнопкой ниже.</div>';
+  return items.map((v,i)=>`<div class="item" data-path="${path}" data-i="${i}"><div class="num">${i+1}</div><div class="fx"><textarea style="min-height:48px" placeholder="${ph}" oninput="setPath('${path}',${i},this.value)">${esc(v)}</textarea></div><span class="dh" title="перетащить" onpointerdown="dhDown(event,'${path}',${i})">⇅</span><button class="x" onclick="delItem('${path}',${i})">×</button></div>`).join('');
+}
+/* ===== перетаскивание пунктов (задачи / требования) ===== */
+let DH=null;
+function dhDown(e,path,i){
+  e.preventDefault();
+  DH={path:path,from:i,to:i};
+  const el=document.querySelector('.item[data-path="'+path+'"][data-i="'+i+'"]');
+  if(el)el.classList.add('drag');
+  window.addEventListener('pointermove',dhMove);
+  window.addEventListener('pointerup',dhUp,{once:true});
+  window.addEventListener('pointercancel',dhUp,{once:true});
+}
+function dhMove(e){
+  if(!DH)return;
+  e.preventDefault();
+  const t=document.elementFromPoint(e.clientX,e.clientY);
+  const it=t&&t.closest?t.closest('.item'):null;
+  document.querySelectorAll('.item.drop').forEach(x=>x.classList.remove('drop'));
+  if(it&&it.dataset.path===DH.path){it.classList.add('drop');DH.to=+it.dataset.i}
+}
+function dhUp(){
+  window.removeEventListener('pointermove',dhMove);
+  document.querySelectorAll('.item.drag,.item.drop').forEach(x=>x.classList.remove('drag','drop'));
+  if(!DH)return;
+  const D2=DH;DH=null;
+  if(D2.from===D2.to)return;
+  const arr=D2.path==='tasks'?S.tasks:S.req;
+  const m=arr.splice(D2.from,1)[0];
+  arr.splice(D2.to,0,m);
+  render();save();
+}
+const QOPEN={tasks:true,req:false};
+function qTogg(el){QOPEN[el.dataset.q]=el.open}
+function tasksEditor(){
+  return listEditor(S.tasks,'tasks','Что делаем на объекте…')+
+    '<div style="margin-top:10px"><button class="btn ghost sm" onclick="S.tasks.push(\'\');render();save()">+ пункт</button></div>'+
+    `<details class="grtray" style="margin-top:10px" data-q="tasks" ${QOPEN.tasks?'open':''} ontoggle="qTogg(this)"><summary class="hint" style="cursor:pointer;color:#5FE0CC">Быстрый набор</summary><div class="chips">`+
+      TASKQ.map((t,i)=>`<div class="chip" onclick="quickAdd('tasks',${i})">${esc(t)}</div>`).join('')+'</div></details>';
+}
+function reqEditor(){
+  const rows=S.req.length?S.req.map((r,i)=>`<div class="item" data-path="req" data-i="${i}"><div class="num">${i+1}</div><div class="fx">
+      <textarea style="min-height:48px" placeholder="Что должен сделать заказчик…" oninput="S.req[${i}].t=this.value;save()">${esc(r.t)}</textarea>
+      ${r.img?`<div class="thumb reqimg"><button class="del" onclick="delReqImg(${i})">×</button><img src="${r.img}"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn ghost sm" onclick="openMarkupReq(${i})">✎ Рисовать / стрелки</button></div>
+        <input placeholder="Подпись к картинке" value="${esc(r.cap||'')}" oninput="S.req[${i}].cap=this.value;save()">`
+       :`<div style="margin-top:8px"><label class="btn ghost sm" style="display:inline-flex;cursor:pointer">+ картинка<input type="file" accept="image/*" style="display:none" onchange="addReqImg(${i},this)"></label></div>`}
+    </div><span class="dh" title="перетащить" onpointerdown="dhDown(event,'req',${i})">⇅</span><button class="x" onclick="delReq(${i})">×</button></div>`).join(''):'<div class="hint">Пока пусто — добавьте из быстрого набора или кнопкой ниже.</div>';
+  return rows+
+    '<div style="margin-top:10px"><button class="btn ghost sm" onclick="S.req.push({t:\'\',img:\'\',w:0,h:0,cap:\'\'});render();save()">+ требование</button></div>'+
+    `<details class="grtray" style="margin-top:10px" data-q="req" ${QOPEN.req?'open':''} ontoggle="qTogg(this)"><summary class="hint" style="cursor:pointer;color:#5FE0CC">Быстрый набор</summary><div class="chips">`+
+      REQQ.map((t,i)=>`<div class="chip" onclick="quickAdd('req',${i})">${esc(t)}</div>`).join('')+'</div></details>'+
+    '<div class="hint">В документе требования идут после таблицы по дням, перед графической частью.</div>';
+}
+function addReqImg(i,inp){
+  const f=inp.files[0];if(!f)return;const MAX=1400;
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.naturalWidth||800,h=img.naturalHeight||600,src=e.target.result;
+      if(Math.max(w,h)>MAX){const k=MAX/Math.max(w,h),c=document.createElement('canvas');
+        c.width=Math.round(w*k);c.height=Math.round(h*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        src=c.toDataURL('image/jpeg',0.85);w=c.width;h=c.height}
+      if(!S.req[i])S.req[i]={t:'',img:'',w:0,h:0,cap:''};
+      S.req[i].img=src;S.req[i].w=w;S.req[i].h=h;render();save();
+    };
+    img.onerror=()=>alert('Не удалось открыть файл: '+f.name);
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);inp.value='';
+}
+function delReqImg(i){if(S.req[i]){S.req[i].img='';S.req[i].w=0;S.req[i].h=0;render();save()}}
+function delReq(i){S.req.splice(i,1);render();save()}
+function quickAdd(p,i){
+  if(p==='tasks'){const t=TASKQ[i];if(S.tasks.indexOf(t)<0)S.tasks.push(t)}
+  else{const t=REQQ[i];if(!S.req.some(r=>String(r.t)===t))S.req.push({t:t,img:'',w:0,h:0,cap:''})}
+  render();save();
+}
+/* разделы-аккордеоны в списках выбора */
+const GOPEN={};
+function grpTogg(el){GOPEN[el.dataset.g]=el.open}
+const DIMU=['мм','см','м'];
+const KGU=['кг','т'];
+function eqEditor(){
+  return (S.eq.map((e,i)=>`<div class="item"><div class="num">${i+1}</div><div class="fx">
+    <input placeholder="Наименование" value="${esc(e.name)}" oninput="S.eq[${i}].name=this.value;save()">
+    <div class="row" style="margin-top:6px">
+      <input placeholder="Габариты" value="${esc(e.dim)}" oninput="S.eq[${i}].dim=this.value;save()">
+      <select style="max-width:86px" onchange="S.eq[${i}].du=this.value;save()">${DIMU.map(u=>`<option ${((e.du||'мм')===u)?'selected':''}>${u}</option>`).join('')}</select>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <input placeholder="Масса" value="${esc(e.kg)}" oninput="S.eq[${i}].kg=this.value;save()">
+      <select style="max-width:76px" onchange="S.eq[${i}].ku=this.value;save()">${KGU.map(u=>`<option ${((e.ku||'кг')===u)?'selected':''}>${u}</option>`).join('')}</select>
+      <input placeholder="шт" style="max-width:66px" value="${esc(e.qty)}" oninput="S.eq[${i}].qty=this.value;save()">
+    </div></div><button class="x" onclick="delEq(${i})">×</button></div>`).join('')||'<div class="hint">Добавьте позиции</div>')+
+    `<div style="margin-top:10px"><button class="btn ghost sm" onclick="S.eq.push({name:'',dim:'',du:'мм',kg:'',ku:'кг',qty:'1'});render();save()">+ позиция</button></div>`;
+}
+function delEq(i){S.eq.splice(i,1);if(!S.eq.length)S.eq.push({name:'',dim:'',kg:'',qty:'1'});render();save()}
+function pointsEditor(){
+  return S.points.map((p,i)=>`<div class="item" style="display:block"><div class="row" style="align-items:center">
+      <input style="max-width:180px" value="${esc(p.label)}" placeholder="Точка А" oninput="S.points[${i}].label=this.value;save()">
+      ${S.points.length>1?`<button class="x" style="flex:none" onclick="delPoint(${i})">×</button>`:''}</div>
+    <input id="addr${i}" style="margin-top:8px" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(p.addr)}" placeholder="Адрес или координаты: 55.7558, 37.6173" oninput="addrInput(${i},this.value)">
+    <div id="sg${i}"></div>
+    <div class="hint" id="co${i}">${p.coords?'Координаты: '+esc(p.coords):''}</div></div>`).join('')+
+    `<div style="margin-top:10px"><button class="btn ghost sm" onclick="addPoint()">+ ещё адрес</button></div>
+     <div class="hint">Подсказки и определение адреса по координатам работают при наличии интернета.</div>`;
+}
+function addPoint(){S.points.push({label:'Точка '+String.fromCharCode(65+S.points.length),addr:'',coords:''});render();save()}
+function delPoint(i){S.points.splice(i,1);render();save()}
+
+/* ============ ДНИ И СМЕНЫ ============ */
+function shiftEditor(di,si,sh){
+  const P2='S.days['+di+'].shifts['+si+']';
+  const wk=sh.works.length
+    ? sh.works.map((w,wi)=>`<div class="wkrow"><div class="no">${wi+1}.</div><span>${esc(w)}</span><button class="x" onclick="delWork(${di},${si},${wi})">×</button></div>`).join('')
+    : '<div class="hint" style="margin:4px 0">Пока пусто — добавьте из задач</div>';
+  const chip=(kind)=>((kind==='tech'?sh.tech:[])).map((t,i)=>`<span class="chip on" onclick="openTech(${di},${si})">${esc(t.name)} × ${t.qty}${t.note?' · '+esc(t.note):''}`
+    +`<button class="mv" title="переместить влево" onclick="event.stopPropagation();moveTech(${di},${si},${i},-1)">‹</button>`
+    +`<button class="mv" title="переместить вправо" onclick="event.stopPropagation();moveTech(${di},${si},${i},1)">›</button>`
+    +`<button class="cx" onclick="event.stopPropagation();delTech(${di},${si},${i})">×</button></span>`).join('');
+  const crews=crewOptions();
+  const crewChips=crews.map((c,ci)=>{
+    const custom=!(CREW.indexOf(c)>=0);
+    return `<span class="chip ${sh.crew===c?'on':''}" onclick="setCrew(${di},${si},${ci})">${esc(c)}${custom?`<button class="cx" onclick="event.stopPropagation();delCrew(${di},${si},${ci})">×</button>`:''}</span>`;
+  }).join('');
+  return `<div class="shift"><div class="shhead"><span class="shname">День ${di+1} · Смена ${si+1}</span>
+      <span class="sp"><select style="width:96px;padding:6px 8px;font-size:14px" onchange="pickHours(${di},${si},this)">${hoursOpts(sh).map(t=>`<option ${t===sh.hours?'selected':''}>${esc(t)}</option>`).join('')}<option value="__c">своё…</option></select>
+      <button class="mini" title="копировать смену" onclick="dupShift(${di},${si})">⧉</button>
+      ${S.days[di].shifts.length>1?`<button class="mini x" onclick="delShift(${di},${si})">×</button>`:''}</span></div>
+
+    <label class="f">Работы в эту смену</label><div class="wk">${wk}</div>
+    <div style="margin-top:8px"><button class="btn ghost sm" onclick="worksSheet(${di},${si})">+ из задач</button></div>
+
+    <label class="f">Оборудование, с которым производим работы</label>
+    <div class="chips">${S.eq.map((e,k)=>`<span class="chip ${sh.equipIdx.includes(k)?'on':''}" onclick="toggleEq(${di},${si},${k})">Поз. ${k+1}${e.name?' · '+esc(String(e.name).slice(0,22)):''}</span>`).join('')||'<span class="hint">Сначала заполните раздел «Перемещаемое оборудование»</span>'}</div>
+    <input style="margin-top:8px" value="${esc(sh.equipTxt)}" placeholder="Согласно перечню" oninput="${P2}.equipTxt=this.value;save()">
+
+    <label class="f">Персонал</label>
+    <div class="chips">${crewChips}<span class="chip plus" onclick="addCrew(${di},${si})">+ своя бригада</span></div>
+    <div class="chips" style="margin-top:8px">
+      ${(sh.loaders>0)
+        ? `<span class="chip on">Грузчики — ${sh.loaders} чел.<button class="mv" onclick="setLoaders(${di},${si},-1)">−</button><button class="mv" onclick="setLoaders(${di},${si},1)">+</button><button class="cx" onclick="setLoaders(${di},${si},0)">×</button></span>`
+        : `<span class="chip plus" onclick="setLoaders(${di},${si},1)">+ грузчики</span>`}
+    </div>
+
+    <label class="f">Техника</label>
+    <div class="chips">${chip('tech')}<span class="chip plus" onclick="openTech(${di},${si})">+ техника</span></div>
+
+    <label class="f">Инструмент и инвентарь</label>
+    ${invSections(sh,di,si)}
+
+    <label class="f">Комментарий к смене</label>
+    <textarea style="min-height:44px" placeholder="Строка под сменой в плане. Пусто — строки не будет" oninput="${P2}.note=this.value;save()">${esc(sh.note)}</textarea></div>`;
+}
+function invSections(sh,di,si){
+  return SECTIONS.map(s=>{
+    const arr=sh.inv[s.k]||[];
+    return `<div class="sec"><h4>${esc(s.t)} ${arr.length?`<span class="cnt">${arr.length}</span>`:''}</h4>
+      ${s.note?`<div class="secnote">${esc(s.note)}</div>`:''}
+      <div class="chips">${arr.map((t,i)=>`<span class="chip q on" onclick="openInv('${s.k}',${di},${si})">${esc(t.name)}${t.note?' · '+esc(t.note):''}${t.qty>1?' — '+t.qty+' шт':''}<button class="cx" onclick="event.stopPropagation();delInv('${s.k}',${di},${si},${i})">×</button></span>`).join('')}
+      <span class="chip q plus" onclick="openInv('${s.k}',${di},${si})">+ добавить</span></div></div>`;
+  }).join('');
+}
+function dayEditor(){
+  return S.days.map((d,di)=>`<section class="daycard">
+    <div class="dayhead"><span>День ${di+1}</span><span class="cnt">смен: ${d.shifts.length}</span>
+      <span class="sp"><button class="mini" onclick="dupDay(${di})">⧉ день</button>${S.days.length>1?`<button class="mini x" onclick="delDay(${di})">×</button>`:''}</span></div>
+    <div class="daybody">${d.shifts.map((sh,si)=>shiftEditor(di,si,sh)).join('')}
+      <button class="btn ghost sm" onclick="addShift(${di})">+ смена в день ${di+1}</button></div></section>`).join('')+
+    '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">'+
+    '<button class="btn ghost" onclick="addDay()">+ добавить день</button>'+
+    '<button class="btn ghost" onclick="dupDay('+(S.days.length-1)+',1)">⧉ дублировать день '+(S.days.length)+'</button>'+
+    '</div>'+
+    '<div class="hint" style="margin-top:6px">«Дублировать день» копирует последний день целиком: все смены, работы, технику, инвентарь и комментарии.</div>';
+}
+function addShift(di){S.days[di].shifts.push(freshShift());render();save()}
+function delShift(di,si){if(S.days[di].shifts.length<2)return;S.days[di].shifts.splice(si,1);render();save()}
+function dupShift(di,si){const c=JSON.parse(JSON.stringify(S.days[di].shifts[si]));S.days[di].shifts.splice(si+1,0,c);render();save()}
+function addDay(){S.days.push({shifts:[freshShift()]});render();save()}
+function dupDay(di,go){if(!S.days[di])return;const c=JSON.parse(JSON.stringify(S.days[di]));S.days.splice(di+1,0,c);render();save();
+  if(go){const cards=document.querySelectorAll('.daycard');const el=cards[di+1]||cards[cards.length-1];if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}}
+function delDay(di){S.days.splice(di,1);render();save()}
+function delWork(di,si,wi){S.days[di].shifts[si].works.splice(wi,1);render();save()}
+function toggleEq(di,si,k){const a=S.days[di].shifts[si].equipIdx;const i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);render();save()}
+
+/* ============ БРИГАДЫ ============ */
+function crewOptions(){const base=CREW.slice();(S.crews||[]).forEach(c=>{if(base.indexOf(c)<0)base.push(c)});return base}
+function setLoaders(di,si,n){const sh=S.days[di].shifts[si];
+  if(n===0)sh.loaders=0;else if(sh.loaders===n&&n<0)sh.loaders=0;else sh.loaders=Math.max(0,Math.min(20,(sh.loaders||0)+n));
+  render();save()}
+function crewStr(sh){const a=[];if(sh.crew)a.push(sh.crew);if(sh.loaders>0)a.push('Грузчики — '+sh.loaders+' чел.');return a.join('\n')}
+const HOURS=['8 ч','10 ч','12 ч'];
+function hoursOpts(sh){const a=HOURS.slice();if(sh.hours&&a.indexOf(sh.hours)<0)a.push(sh.hours);return a}
+function pickHours(di,si,sel){
+  const sh=S.days[di].shifts[si];
+  if(sel.value==='__c'){
+    const v=prompt('Сколько часов в смене?\n\nНапример: 9, 11, 14 ч, 7 ч 30 мин','');
+    if(v&&String(v).trim())sh.hours=String(v).trim();else{render();return}
+  } else sh.hours=sel.value;
+  render();save();
+}
+function setCrew(di,si,ci){S.days[di].shifts[si].crew=crewOptions()[ci]||'';render();save()}
+function addCrew(di,si){const v=prompt('Свой вариант бригады — например: 5+1+мастер');if(!v||!v.trim())return;
+  const t=v.trim();S.crews=S.crews||[];if(CREW.indexOf(t)<0&&S.crews.indexOf(t)<0)S.crews.push(t);
+  S.days[di].shifts[si].crew=t;render();save()}
+function delCrew(di,si,ci){const c=crewOptions()[ci];if(!c)return;S.crews=(S.crews||[]).filter(x=>x!==c);
+  if(S.days[di].shifts[si].crew===c)S.days[di].shifts[si].crew=CREW[2];render();save()}
+
+/* ============ ЛИСТЫ (МОДАЛЬНЫЕ) ============ */
+function sheet(title,build,onDone){
+  const ov=document.createElement('div');ov.className='modal';
+  const sh=document.createElement('div');sh.className='sheet';
+  const close=()=>{ov.remove();if(onDone)onDone()};
+  let customFoot=null;
+  const setFooter=fn=>{customFoot=fn};
+  const draw=()=>{
+    sh.innerHTML='';
+    const h=document.createElement('h3');h.textContent=title;sh.appendChild(h);
+    const box=document.createElement('div');box.className='sbody';sh.appendChild(box);
+    customFoot=null;
+    build(box,draw,setFooter);
+    const foot=document.createElement('div');foot.className='sfoot';
+    if(customFoot)customFoot(foot); else {
+      const b=document.createElement('button');b.className='btn';b.textContent='Готово';b.onclick=close;foot.appendChild(b);
+    }
+    sh.appendChild(foot);
+  };
+  draw();ov.appendChild(sh);
+  ov.onclick=e=>{if(e.target===ov)close()};
+  document.body.appendChild(ov);
+}
+function worksSheet(di,si){
+  const sh=S.days[di].shifts[si];
+  sheet('Работы в смену — из списка задач',(box,draw)=>{
+    const tasks=S.tasks.map(t=>String(t).trim()).filter(Boolean);
+    if(!tasks.length){box.innerHTML='<div class="hint">Сначала заполните пункт «Задача» — работы берутся оттуда.</div>';}
+    else{
+      box.innerHTML=tasks.map((t,k)=>`<div class="opt ${sh.works.includes(t)?'on':''}" data-k="${k}"><div class="ln"><div class="bx">✓</div><div>${esc(t)}</div></div></div>`).join('');
+      box.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{
+        const t=tasks[+el.dataset.k],p=sh.works.indexOf(t);
+        if(p<0)sh.works.push(t);else sh.works.splice(p,1);
+        save();draw();
+      });
+    }
+    const cw=document.createElement('button');cw.className='btn ghost sm';cw.textContent='+ своя работа';
+    cw.onclick=()=>{const v=prompt('Работа');if(v&&v.trim()){sh.works.push(v.trim());save();draw()}};
+    box.appendChild(cw);
+  },render);
+}
+function openTech(di,si){
+  const sh=S.days[di].shifts[si];const arr=sh.tech;
+  let q='';
+  const ALL=[];
+  TECH_GROUPS.forEach(g=>g[1].forEach(n=>ALL.push(n)));
+  sheet('Техника',(box,draw,setFooter)=>{
+    box.innerHTML='<input class="srch" id="techSearch" placeholder="Поиск по списку…" value=""><div id="techList"></div>';
+    const list=box.querySelector('#techList');
+    let cnt=null;
+    setFooter(foot=>{
+      foot.innerHTML='<div class="hint" id="techCnt" style="margin:0 0 8px"></div>'+
+        '<button class="btn ghost sm" id="techAdd" style="margin-bottom:8px">+ своя техника</button>'+
+        '<button class="btn" id="techDone">Добавить</button>';
+      cnt=foot.querySelector('#techCnt');
+      foot.querySelector('#techAdd').onclick=()=>{
+        const v=prompt('Своя техника — наименование');
+        if(!v||!v.trim())return;
+        const n=v.trim();
+        if(!arr.some(a=>a.name===n))arr.push({name:n,qty:1,note:''});
+        save();paint();
+      };
+      foot.querySelector('#techDone').onclick=()=>{const b=box.closest('.sheet');if(b&&b.parentNode)b.parentNode.remove();render();save()};
+    });
+    const updCnt=()=>{const tot=arr.reduce((a,c)=>a+(+c.qty||0),0);
+      if(cnt)cnt.innerHTML='Выбрано: <b>'+arr.length+'</b> / <b>'+tot+'</b> шт.'};
+    const rowHtml=(name,have)=>`<div class="opt ${have?'on':''}" data-n="${esc(name)}">
+        <div class="ln"><div class="bx">✓</div><div>${esc(name)}</div>
+        ${have?`<div class="stp"><button data-m="1">−</button><b>${have.qty}</b><button data-p="1">+</button></div>`:''}</div>
+        ${have?`<input data-note="1" placeholder="Комментарий: комплектация, длина стрелы, требования…" value="${esc(have.note)}">`:''}</div>`;
+    const paint=()=>{
+      const ql=q.trim().toLowerCase();
+      let html='';
+      const own=arr.filter(a=>ALL.indexOf(a.name)<0);
+      if(own.length){
+        html+='<div class="gttl">Свои позиции</div>';
+        own.forEach(t=>{html+=rowHtml(t.name,t)});
+      }
+      TECH_GROUPS.forEach((g,gi)=>{
+        const items=g[1].filter(n=>!ql||n.toLowerCase().includes(ql));
+        if(!items.length)return;
+        const gk='t_'+gi;
+        const open=ql?true:!!INVOPEN[gk];
+        const picked=g[1].filter(n=>arr.some(a=>a.name===n)).length;
+        html+=`<details class="grp" data-gk="${gk}" ${open?'open':''} ontoggle="invTogg(this)"><summary>${esc(g[0])}${picked?`<span class="gc">${picked}</span>`:''}</summary><div class="gbody">`;
+        items.forEach(n=>{html+=rowHtml(n,arr.find(a=>a.name===n))});
+        html+='</div></details>';
+      });
+      if(!html)html='<div class="hint">Ничего не найдено.</div>';
+      list.innerHTML=html;
+      list.querySelectorAll('.opt .ln').forEach(el=>el.onclick=e=>{
+        if(e.target.closest('.stp'))return;
+        const n=el.closest('.opt').dataset.n;const i2=arr.findIndex(a=>a.name===n);
+        if(i2<0)arr.push({name:n,qty:1,note:''});else arr.splice(i2,1);
+        save();paint();});
+      list.querySelectorAll('.stp button').forEach(b=>b.onclick=e=>{e.stopPropagation();
+        const n=b.closest('.opt').dataset.n,it=arr.find(a=>a.name===n);if(!it)return;
+        if(b.dataset.p)it.qty++;else{it.qty--;if(it.qty<1)arr.splice(arr.indexOf(it),1)}
+        save();paint();});
+      list.querySelectorAll('input[data-q]').forEach(inp=>{
+        inp.onclick=e=>e.stopPropagation();
+        inp.onchange=()=>{
+          const n=inp.closest('.opt').dataset.n,it=arr.find(a=>a.name===n);if(!it)return;
+          let v=parseInt(String(inp.value).replace(/[^0-9]/g,''),10);if(!v||v<1)v=1;
+          const mx=limOf(n);if(mx&&v>mx){v=mx;toast('На складе только '+mx+' шт: «'+n+'»')}
+          it.qty=v;save();paint();
+        };
+      });
+      list.querySelectorAll('input[data-note]').forEach(inp=>inp.oninput=()=>{
+        const n=inp.closest('.opt').dataset.n,it=arr.find(a=>a.name===n);if(it){it.note=inp.value;save()}});
+      updCnt();
+    };
+    const s1=box.querySelector('#techSearch');
+    s1.oninput=e=>{q=e.target.value;const pos=s1.selectionStart;paint();
+      const s2=box.querySelector('#techSearch');if(s2){s2.focus();try{s2.setSelectionRange(pos,pos)}catch(err){}}};
+    paint();
+  },render);
+}
+function openInv(k,di,si){
+  const sh=S.days[di].shifts[si];
+  const sec=SECTIONS.filter(x=>x.k===k)[0];
+  const arr=sh.inv[k];
+  const groups=(k==='check')?BASE_GROUPS:CAT_GROUPS;
+  const nm=it=>Array.isArray(it)?it[0]:it;
+  const qt=it=>Array.isArray(it)?it[1]:'';
+  const limOf=n=>LIMITS[n]||0;
+  let q='';
+  sheet(sec.t,(box,draw,setFooter)=>{
+    box.innerHTML='<input class="srch" id="invSearch" placeholder="Поиск по списку…" value="">'+
+      '<div id="invList"></div>'+
+      (k==='check'?'<div class="hint" style="margin-top:8px">Список строго по «Единой комплектации» (100 позиций). Если позиции нет в списке — значит в мерседесе её быть не должно.</div>':'');
+    const list=box.querySelector('#invList');
+    let cnt=null;
+    setFooter(foot=>{
+      foot.innerHTML=`<div class="hint" id="invCnt" style="margin:0 0 8px"></div>`+
+        (k!=='check'?`<button class="btn ghost sm" id="invAdd" style="margin-bottom:8px">+ своя позиция</button>`:'')+
+        `<button class="btn" id="invDone">Добавить</button>`;
+      cnt=foot.querySelector('#invCnt');
+      const add=foot.querySelector('#invAdd');
+      if(add)add.onclick=()=>{const v=prompt('Название позиции');if(v&&v.trim()){arr.push({name:v.trim(),qty:1,note:''});save();paint()}};
+      foot.querySelector('#invDone').onclick=()=>{const b=box.closest('.sheet');if(b&&b.parentNode)b.parentNode.remove();render();save()};
+    });
+    const updCnt=()=>{const tot=arr.reduce((a,c)=>a+(+c.qty||0),0);
+      if(cnt)cnt.innerHTML=`Выбрано: <b>${arr.length}</b> поз. / <b>${tot}</b> шт.`};
+    const paint=()=>{
+      const ql=q.trim().toLowerCase();
+      let html='', any=false;
+      groups.forEach((g,gi)=>{
+        const items=g[1].filter(it=>!ql||nm(it).toLowerCase().includes(ql));
+        if(!items.length)return;
+        any=true;
+        const gk=k+'_'+gi;
+        const open = ql ? true : !!INVOPEN[gk];
+        const picked=g[1].filter(it=>arr.some(a=>a.name===nm(it))).length;
+        html+=`<details class="grp" data-gk="${gk}" ${open?'open':''} ontoggle="invTogg(this)"><summary>${esc(g[0])}${picked?`<span class="gc">${picked}</span>`:''}</summary><div class="gbody">`;
+        items.forEach(it=>{
+          const name=nm(it);const have=arr.find(a=>a.name===name);
+          const mx=limOf(name);
+          const atMax=mx&&have&&have.qty>=mx;
+          html+=`<div class="opt ${have?'on':''}" data-n="${esc(name)}">
+            <div class="ln"><div class="bx">✓</div><div>${esc(name)}${qt(it)?` <span class="hint">${esc(qt(it))}</span>`:''}${mx?` <span class="lim">(не более ${mx} шт.)</span>`:''}</div>
+            ${have?`<div class="stp"><button data-m="1">−</button><input class="qtyin" data-q="1" type="number" inputmode="numeric" min="1" value="${have.qty}" title="количество"><button data-p="1" class="${atMax?'stepoff':''}">+</button></div>`:''}</div>
+            ${have?`${VARS[name]?`<select data-var="1">${VARS[name].map(v=>`<option ${have.note===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:''}<input data-note="1" placeholder="Комментарий…" value="${esc(VARS[name]?'':have.note)}">`:''}</div>`;
+        });
+        html+='</div></details>';
+      });
+      if(!any)html+='<div class="hint">Ничего не найдено.</div>';
+      list.innerHTML=html;
+      list.querySelectorAll('.opt .ln').forEach(el=>el.onclick=e=>{
+        if(e.target.closest('.stp'))return;
+        const n=el.closest('.opt').dataset.n;const i=arr.findIndex(a=>a.name===n);
+        if(i<0){arr.push({name:n,qty:1,note:(VARS[n]?VARS[n][0]:'')});invAddWarn(k,n,sh);}else arr.splice(i,1);
+        save();paint();});
+      list.querySelectorAll('.stp button').forEach(b=>b.onclick=e=>{e.stopPropagation();
+        const n=b.closest('.opt').dataset.n,it=arr.find(a=>a.name===n);if(!it)return;
+        const mx=limOf(n);
+        if(b.dataset.p){ if(mx&&it.qty>=mx){toast('На складе только '+mx+' шт: «'+n+'»');return} it.qty++; }
+        else{it.qty--;if(it.qty<1)arr.splice(arr.indexOf(it),1)}
+        save();paint();});
+      list.querySelectorAll('input[data-q]').forEach(inp=>{
+        inp.onclick=e=>{e.stopPropagation()};
+        inp.onchange=()=>{
+          const n=inp.closest('.opt').dataset.n,it=arr.find(a=>a.name===n);if(!it)return;
+          let v=parseInt(String(inp.value).replace(/[^0-9]/g,''),10);if(!v||v<1)v=1;
+          const mx=limOf(n);if(mx&&v>mx){v=mx;toast('На складе только '+mx+' шт: «'+n+'»')}
+          it.qty=v;save();paint();
+        };
+        inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}};
+      });
+      list.querySelectorAll('input[data-note]').forEach(inp=>inp.oninput=()=>{
+        const n=inp.closest('.opt').dataset.n,it=arr.find(a=>a.name===n);if(it){it.note=inp.value;save()}});
+      list.querySelectorAll('select[data-var]').forEach(sel=>sel.onchange=()=>{
+        const n=sel.closest('.opt').dataset.n,it=arr.find(a=>a.name===n);if(it){it.note=sel.value;save()}});
+      updCnt();
+    };
+    const s1=box.querySelector('#invSearch');
+    s1.oninput=e=>{q=e.target.value;const pos=s1.selectionStart;paint();const s2=box.querySelector('#invSearch');if(s2){s2.focus();try{s2.setSelectionRange(pos,pos)}catch(err){}}};
+    paint();
+  },render);
+}
+function invAddWarn(k,name,sh){
+  const tech=(sh.tech||[]).map(t=>String(t.name||''));
+  const hasT=re=>tech.some(n=>re.test(n));
+  if(k==='board'&&!/Борт|Гидроборт|Тентованная фура/i.test(tech.join('|')))
+    alert('А какой борт-то?!\n\nВ разделе «Грузить в борт» выбрано: '+name+', а борт в технике не добавлен.');
+  if(k==='tr401'&&!hasT(/Прицеп/i))
+    alert('Прицеп в гараже забыл?!\n\nВ разделе «Грузить в прицеп 401» выбрано: '+name+', а прицеп в технике не добавлен.');
+  if(/PERI|ПГПВ-20/i.test(name)&&!((S.tasks||[]).some(t=>/ППР/i.test(String(t)))))
+    alert('«'+name+'» требует ППР.\n\nВ разделе «Задача» нет пункта «Разработка ППР» — добавьте его.');
+}
+function toast(t){alert(t)}
+function render(){
+  const y=window.scrollY||(document.documentElement&&document.documentElement.scrollTop)||0;
+  syncHead();
+  document.getElementById('app').innerHTML=[
+    card('Проект',`<label class="f">Номер проекта и название</label>
+      <input value="${esc(S.num)}" placeholder="261205 Карго Логика, такелаж томографа, Москва" oninput="S.num=this.value;save()">
+      <label class="f">ГИП</label>
+      <input value="${esc(S.gip)}" placeholder="Фамилия Имя Отчество" oninput="S.gip=this.value;save()">`,'1'),
+    card('Адрес',pointsEditor(),'2'),
+    card('Задача',tasksEditor(),'3'),
+    card('Перемещаемое оборудование',eqEditor(),'4'),
+    card('Границы ответственности',`<label class="f">Где начинается</label>
+      <textarea style="min-height:48px" oninput="S.start=this.value;save()">${esc(S.start)}</textarea>
+      <label class="f">Где заканчивается</label>
+      <textarea style="min-height:48px" oninput="S.end=this.value;save()">${esc(S.end)}</textarea>
+      <label class="f">Сложности</label>${listEditor(S.risks,'risks','Работа в стеснённых условиях')}
+      <div style="margin-top:10px"><button class="btn ghost sm" onclick="S.risks.push('');render();save()">+ сложность</button></div>`,'5'),
+    dayEditor(),
+    card('Требования к заказчику',reqEditor(),'6'),
+    card('Фото и рисунки',`<label class="f">Добавить фото (JPG, PNG, HEIC)</label>
+      <input type="file" accept="image/*" multiple onchange="addPhotos(this)"><div style="margin-top:10px">
+      ${S.photos.map((p,i)=>`<div class="item" style="display:block;padding:10px 0">
+        <div class="thumb"><button class="del" onclick="delPhoto(${i})">×</button><img src="${p.src}"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn ghost sm" onclick="openMarkup(${i})">✎ Рисовать / стрелки</button></div>
+        ${(p.w&&p.w<800)?`<div class="hint"><span class="warn">малое разрешение ${p.w}×${p.h}</span> — в документе будет мелким</div>`:''}
+        <input placeholder="Подпись: Рисунок ${i+1}" value="${esc(p.cap)}" oninput="S.photos[${i}].cap=this.value;save()">
+      </div>`).join('')||'<div class="hint">Пока нет фото</div>'}</div>`,'7'),
+    card('Чертежи PDF',`<label class="f">Приложить PDF (из AutoCAD)</label>
+      <input type="file" accept="application/pdf,.pdf" multiple onchange="addPdfs(this)"><div style="margin-top:8px">
+      ${S.pdfs.map((f,i)=>`<div class="item"><div class="fx"><input value="${esc(f.name)}" oninput="S.pdfs[${i}].name=this.value;save()"></div><button class="x" onclick="S.pdfs.splice(${i},1);render();save()">×</button></div>`).join('')||'<div class="hint">Пока нет чертежей</div>'}
+      </div><div class="hint"><span class="tag">важно</span> PDF не встраивается внутрь Word без конвертации: чертежи идут приложением.</div>`,'8')
+  ].join('');
+  window.scrollTo(0,y);
+}
+
+/* ============ РАЗМЕТКА ФОТО (стрелки, карандаш, круг, зачёркивание) ============ */
+function openMarkup(i){markupFor(S.photos[i],i,'photo')}
+function openMarkupReq(i){markupFor(S.req[i],i,'req')}
+function markupFor(p,i,kind){
+  if(!p)return;const srcKey=kind==='req'?'img':'src';
+  if(!p[srcKey])return;
+  const ov=document.createElement('div');ov.className='mk';
+  ov.innerHTML='<div class="mk-top"><button class="btn ghost sm" id="mkCancel">Отмена</button>'+
+    '<span>Разметка фото</span><button class="btn sm" id="mkSave">Сохранить</button></div>'+
+    '<div class="mk-tools">'+
+      '<button data-t="arrow">➜ Стрелка</button>'+
+      '<button data-t="pen">✎ Карандаш</button>'+
+      '<button data-t="circle">◯ Круг</button>'+
+      '<button data-t="cross">✕ Зачеркнуть</button>'+
+      '<button data-t="line">╱ Линия</button>'+
+      '<span style="width:8px"></span>'+
+      '<button class="sw on" data-c="#ff2a2a" style="background:#ff2a2a"></button>'+
+      '<button class="sw" data-c="#ffd400" style="background:#ffd400"></button>'+
+      '<button class="sw" data-c="#ffffff" style="background:#fff"></button>'+
+      '<button class="sw" data-c="#111111" style="background:#111"></button>'+
+      '<button id="mkUndo">↶ Отменить</button>'+
+    '</div>'+
+    '<div class="mk-stage"><canvas id="mkCanvas"></canvas></div>';
+  document.body.appendChild(ov);
+  const cv=ov.querySelector('#mkCanvas'),ctx=cv.getContext('2d');
+  const stage=ov.querySelector('.mk-stage');
+  let tool='arrow',color='#ff2a2a',hist=[],snap=null,start=null,drag=false;
+  const setT=t=>{tool=t;ov.querySelectorAll('.mk-tools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+  setT('arrow');
+  ov.querySelectorAll('.mk-tools [data-t]').forEach(b=>b.onclick=()=>setT(b.dataset.t));
+  ov.querySelectorAll('.mk-tools .sw').forEach(b=>b.onclick=()=>{color=b.dataset.c;
+    ov.querySelectorAll('.mk-tools .sw').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+
+  function fit(){
+    const aw=stage.clientWidth-4, ah=stage.clientHeight-4;
+    const k=Math.min(aw/cv.width, ah/cv.height, 1);
+    cv.style.width=Math.round(cv.width*k)+'px';cv.style.height=Math.round(cv.height*k)+'px';
+  }
+  const img=new Image();
+  img.onload=()=>{
+    cv.width=img.naturalWidth||1200;cv.height=img.naturalHeight||900;
+    ctx.drawImage(img,0,0,cv.width,cv.height);
+    fit();
+    hist=[cv.toDataURL('image/jpeg',0.8)];
+  };
+  img.onerror=()=>alert('Не удалось открыть фото');
+  img.src=p[srcKey];
+  window.addEventListener('resize',fit);
+
+  function pt(e){
+    const r=cv.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height};
+  }
+  const lw=()=>Math.max(3,Math.round(Math.max(cv.width,cv.height)/180));
+
+  function arrow(a,b){
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<2)return;
+    const hl=Math.max(12,len*0.22),ang=Math.atan2(dy,dx);
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=lw();ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(a.x,a.y);
+    ctx.lineTo(b.x-Math.cos(ang)*hl*0.6,b.y-Math.sin(ang)*hl*0.6);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(b.x,b.y);
+    ctx.lineTo(b.x-Math.cos(ang-0.42)*hl, b.y-Math.sin(ang-0.42)*hl);
+    ctx.lineTo(b.x-Math.cos(ang+0.42)*hl, b.y-Math.sin(ang+0.42)*hl);
+    ctx.closePath();ctx.fill();
+  }
+  function ellipse(a,b){
+    const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,rx=Math.abs(b.x-a.x)/2,ry=Math.abs(b.y-a.y)/2;
+    if(rx<1||ry<1)return;
+    ctx.strokeStyle=color;ctx.lineWidth=lw();ctx.beginPath();
+    ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
+  }
+  function cross(a,b){
+    ctx.strokeStyle=color;ctx.lineWidth=lw();ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(b.x,a.y);ctx.lineTo(a.x,b.y);ctx.stroke();
+  }
+  function line(a,b){ctx.strokeStyle=color;ctx.lineWidth=lw();ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+
+  function restore(src){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(im,0,0,cv.width,cv.height)};im.src=src}
+
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(err){}
+    drag=true;start=pt(e);snap=ctx.getImageData(0,0,cv.width,cv.height);
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!drag)return;e.preventDefault();
+    const q=pt(e);
+    if(tool==='pen'){
+      ctx.putImageData(snap,0,0);
+      ctx.strokeStyle=color;ctx.lineWidth=lw();ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+    }else{
+      ctx.putImageData(snap,0,0);
+      if(tool==='arrow')arrow(start,q);
+      else if(tool==='circle')ellipse(start,q);
+      else if(tool==='cross')cross(start,q);
+      else if(tool==='line')line(start,q);
+    }
+  });
+  const end=e=>{
+    if(!drag)return;drag=false;
+    try{cv.releasePointerCapture(e.pointerId)}catch(err){}
+    hist.push(cv.toDataURL('image/jpeg',0.8));
+    if(hist.length>15)hist.shift();
+  };
+  cv.addEventListener('pointerup',end);
+  cv.addEventListener('pointercancel',end);
+
+  ov.querySelector('#mkUndo').onclick=()=>{
+    if(hist.length<2)return;
+    hist.pop();restore(hist[hist.length-1]);
+  };
+  ov.querySelector('#mkCancel').onclick=()=>{window.removeEventListener('resize',fit);ov.remove()};
+  ov.querySelector('#mkSave').onclick=()=>{
+    p[srcKey]=cv.toDataURL('image/jpeg',0.85);p.w=cv.width;p.h=cv.height;
+    window.removeEventListener('resize',fit);ov.remove();render();save();
+  };
+}
+
+function delPhoto(i){S.photos.splice(i,1);render();save()}
+function resetAll(){
+  if(!confirm('Сбросить всё?\n\nБудут удалены: все заполненные поля, выбранная техника, инвентарь, требования, фотографии и PDF. Архив планов и настройки Диска не затрагиваются.\n\nДействие нельзя отменить.'))return;
+  if(!confirm('Точно сбросить? Сохранённый в браузере текущий план будет очищен.'))return;
+  S=blank();render();save();
+  try{localStorage.removeItem(KEY)}catch(e){}
+  window.scrollTo(0,0);
+}
+
+/* ============ АДРЕСА ============ */
+const GC='geo_cache_v1';
+function gcGet(){try{return JSON.parse(localStorage.getItem(GC)||'{}')}catch(e){return{}}}
+function gcSet(o){try{localStorage.setItem(GC,JSON.stringify(o))}catch(e){}}
+const SUGG={},gtimers={};
+function parseCoord(q){
+  const m=String(q).trim().match(/^(-?\d{1,2}[.,]\d{3,})\s*[,;\s]\s*(-?\d{1,3}[.,]\d{3,})$/);
+  if(!m)return null;
+  const lat=parseFloat(m[1].replace(',','.')),lon=parseFloat(m[2].replace(',','.'));
+  if(Math.abs(lat)>90||Math.abs(lon)>180)return null;
+  return {lat,lon};
+}
+function setAddr(i,addr,coords){
+  S.points[i].addr=addr;S.points[i].coords=coords||'';save();
+  const a=document.getElementById('addr'+i);if(a)a.value=addr;
+  const b=document.getElementById('sg'+i);if(b)b.innerHTML='';
+  const c=document.getElementById('co'+i);if(c)c.textContent=coords?'Координаты: '+coords:'';
+}
+function addrInput(i,v){
+  S.points[i].addr=v;save();
+  const box=document.getElementById('sg'+i);if(!box)return;
+  clearTimeout(gtimers['a'+i]);
+  const m=parseCoord(v);
+  if(m){box.innerHTML='<div class="hint">Определяю адрес по координатам…</div>';reverseGeo(i,m);return}
+  const q=String(v).trim();
+  if(q.length<3){box.innerHTML='';return}
+  box.innerHTML='<div class="hint">поиск…</div>';
+  gtimers['a'+i]=setTimeout(()=>suggest(i,q),700);
+}
+function suggest(i,q){
+  const c=gcGet(),k='s:'+q.toLowerCase();
+  if(c[k]){SUGG[i]=c[k];paintSugg(i);return}
+  fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=ru&q='+encodeURIComponent(q))
+    .then(r=>r.json())
+    .then(j=>{SUGG[i]=(j||[]).map(o=>({a:o.display_name,lat:o.lat,lon:o.lon}));c[k]=SUGG[i];gcSet(c);paintSugg(i)})
+    .catch(()=>{const b=document.getElementById('sg'+i);if(b)b.innerHTML='<div class="hint">Нет связи — введите адрес вручную.</div>'});
+}
+function paintSugg(i){
+  const b=document.getElementById('sg'+i);if(!b)return;
+  const arr=SUGG[i]||[];
+  if(!arr.length){b.innerHTML='<div class="hint">Ничего не найдено — введите вручную.</div>';return}
+  b.innerHTML='<div class="sugg">'+arr.map((o,k)=>`<div onclick="useSugg(${i},${k})">${esc(o.a)}</div>`).join('')+'</div>';
+}
+function useSugg(i,k){const o=(SUGG[i]||[])[k];if(!o)return;setAddr(i,o.a,(+o.lat).toFixed(6)+', '+(+o.lon).toFixed(6))}
+function reverseGeo(i,m){
+  const c=gcGet(),k='r:'+(+m.lat).toFixed(5)+','+(+m.lon).toFixed(5);
+  const coords=(+m.lat).toFixed(6)+', '+(+m.lon).toFixed(6);
+  if(c[k]){setAddr(i,c[k].a||'',coords);return}
+  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ru&lat='+m.lat+'&lon='+m.lon)
+    .then(r=>r.json())
+    .then(j=>{const o={a:j.display_name||'',lat:m.lat,lon:m.lon};c[k]=o;gcSet(c);setAddr(i,o.a,coords)})
+    .catch(()=>{const b=document.getElementById('sg'+i);if(b)b.innerHTML='<div class="hint">Нет связи — адрес по координатам не определён.</div>'});
+}
+
+/* ============ ФОТО И ФАЙЛЫ ============ */
+function addPhotos(inp){
+  const MAX=1600;
+  [...inp.files].forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        let w=img.naturalWidth||1200,h=img.naturalHeight||900,src=e.target.result;
+        if(Math.max(w,h)>MAX){
+          const k=MAX/Math.max(w,h),c=document.createElement('canvas');
+          c.width=Math.round(w*k);c.height=Math.round(h*k);
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          src=c.toDataURL('image/jpeg',0.85);w=c.width;h=c.height;
+        }
+        S.photos.push({src,cap:'',w,h});render();save();
+      };
+      img.onerror=()=>alert('Не удалось открыть файл: '+f.name);
+      img.src=e.target.result;
+    };
+    r.readAsDataURL(f);
+  });
+  inp.value='';
+}
+function addPdfs(inp){[...inp.files].forEach(f=>S.pdfs.push({name:f.name}));inp.value='';render();save()}
+function saveJson(){
+  const b=new Blob([JSON.stringify(S)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download=(S.num||'plan').replace(/[\\/:*?"<>|]/g,'-')+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+function loadJson(){document.getElementById('jsonIn').click()}
+function readJson(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{try{const o=JSON.parse(e.target.result);S=migrate(o);render();save();}catch(err){alert('Не удалось открыть файл: '+err.message)}};
+  r.readAsText(f);inp.value='';
+}
+
+/* ============ ZIP / CRC ============ */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  for(const f of files){
+    const nb=enc.encode(f.name),crc=crc32(f.data);
+    const lh=new Uint8Array(30+nb.length),dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,0,true);dv.setUint16(10,0,true);dv.setUint16(12,0,true);
+    dv.setUint32(14,crc,true);dv.setUint32(18,f.data.length,true);dv.setUint32(22,f.data.length,true);
+    dv.setUint16(26,nb.length,true);dv.setUint16(28,0,true);lh.set(nb,30);
+    parts.push(lh,f.data);
+    const cd=new Uint8Array(46+nb.length),cv=new DataView(cd.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,f.data.length,true);cv.setUint32(24,f.data.length,true);
+    cv.setUint16(28,nb.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,off,true);
+    cd.set(nb,46);central.push(cd);
+    off+=lh.length+f.data.length;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const eo=new Uint8Array(22),ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);
+  const out=new Uint8Array(off+cdSize+22);let p=0;
+  for(const x of parts){out.set(x,p);p+=x.length}
+  for(const x of central){out.set(x,p);p+=x.length}
+  out.set(eo,p);return out;
+}
+
+/* ============ DOCX ============ */
+const FONT='Times New Roman';
+const SZBODY=28;   /* 14 pt */
+const SZTBL=24;    /* 12 pt в таблице */
+const X=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function RPR(o){o=o||{};const sz=o.sz||SZBODY;
+  return `<w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:cs="${FONT}"/>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`}
+function P(t,o){
+  o=o||{};
+  const ppr=`<w:pPr>${o.keep?'<w:keepNext/>':''}<w:spacing w:before="${o.before||0}" w:after="${o.after===undefined?60:o.after}" w:line="240" w:lineRule="auto"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}${o.al?`<w:jc w:val="${o.al}"/>`:''}</w:pPr>`;
+  const lines=String(t==null?'':t).split('\n');
+  return `<w:p>${ppr}${lines.map((l,i)=>`${i?'<w:r><w:br/></w:r>':''}<w:r>${RPR(o)}<w:t xml:space="preserve">${X(l)}</w:t></w:r>`).join('')}</w:p>`;
+}
+/* жирная подпись + обычное значение */
+function PL(label,value,o){
+  o=o||{};const sz=o.sz||SZBODY;
+  const ppr=`<w:pPr><w:spacing w:after="${o.after===undefined?40:o.after}" w:line="240" w:lineRule="auto"/></w:pPr>`;
+  return `<w:p>${ppr}<w:r>${RPR({b:true,sz})}<w:t xml:space="preserve">${X(label)}</w:t></w:r><w:r>${RPR({sz})}<w:t xml:space="preserve">${X(value==null?'':value)}</w:t></w:r></w:p>`;
+}
+function TC(cell,w){
+  const c=(cell&&typeof cell==='object')?cell:{t:cell};
+  const sz=c.sz||SZTBL;
+  const shd=c.shd?`<w:shd w:val="clear" w:color="auto" w:fill="${c.shd}"/>`:'';
+  const span=c.span?`<w:gridSpan w:val="${c.span}"/>`:'';
+  let inner;
+  if(c.lines)inner=c.lines.map(l=>P(l.t,{b:l.b,sz:l.sz||sz,after:0,i:l.i})).join('');
+  else inner=P(c.t,{b:c.b,sz:sz,al:c.al||'left',after:0,i:c.i});
+  return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span}${shd}<w:vAlign w:val="top"/></w:tcPr>${inner}</w:tc>`;
+}
+function TBL(rows,widths){
+  const total=widths.reduce((a,c)=>a+c,0);
+  const grid=`<w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+  const trs=rows.map(r=>{
+    if(r&&r.full)return `<w:tr>${TC({t:r.full,sz:r.sz||SZTBL,span:widths.length},total)}</w:tr>`;
+    return `<w:tr>${r.map((c,i)=>TC(c,widths[i]||1500)).join('')}</w:tr>`;
+  }).join('');
+  const b=['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`).join('');
+  return `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblBorders>${b}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>${grid}${trs}</w:tbl>`;
+}
+function IMG(rid,id,cx,cy){
+  return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="60"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Picture ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="img${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+}
+function SECT2(orient){
+  const land=orient==='land';
+  const w=land?16838:11906,h=land?11906:16838;
+  return `<w:sectPr><w:pgSz w:w="${w}" w:h="${h}"${land?' w:orient="landscape"':''}/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/><w:pgNumType w:start="1"/></w:sectPr>`;
+}
+function b64ToU8(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function dataUrlToU8(src){const i=String(src).indexOf(',');return b64ToU8(String(src).slice(i+1))}
+function buildDocx(D){
+  const media=[],irels=[],exts=new Set();let n=0;
+  function addImg(src,w,h){
+    n++;
+    const m=/^data:image\/([a-zA-Z+]+)/.exec(src||'');
+    let ext=(m?m[1]:'jpeg').toLowerCase();
+    if(ext==='jpg')ext='jpeg';
+    if(ext==='heic'||ext==='heif'||ext==='svg+xml')ext='jpeg';
+    exts.add(ext);
+    const fname='image'+n+'.'+ext;
+    media.push({name:'word/media/'+fname,data:dataUrlToU8(src)});
+    const rid='rId'+(100+n);
+    irels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${fname}"/>`);
+    const EMU=9525;
+    let cx=Math.round((w||1200)*EMU),cy=Math.round((h||900)*EMU);
+    const maxW=5120640,maxH=6400800;
+    if(cx>maxW){const k=maxW/cx;cx=maxW;cy=Math.round(cy*k)}
+    if(cy>maxH){const k=maxH/cy;cy=maxH;cx=Math.round(cx*k)}
+    return IMG(rid,n,cx,cy);
+  }
+  let a='';
+  a+=P('План работ',{b:true,sz:32,al:'center',after:200});
+  a+=PL('Номер проекта: ',D.num||'—',{after:60});
+  a+=PL('ГИП: ',D.gip||'—',{after:60});
+  const al=addrLines(D);
+  if(al.length>1){a+=PL('Адреса: ','',{after:20});al.forEach(l=>a+=P(l,{after:0,ind:360}))}
+  else a+=PL('Адрес: ',al[0]||'—',{after:200});
+
+  a+=P('Какая задача стоит перед нами:',{b:true,after:80});
+  const tasks=(D.tasks||[]).map(t=>String(t).trim()).filter(Boolean);
+  tasks.forEach((t,i)=>a+=P((i+1)+'. '+t,{after:20,ind:170}));
+  if(!tasks.length)a+=P('—',{after:20,ind:170});
+  a+=P('',{after:120});
+  a+=P('Список перемещаемого оборудования:',{b:true,after:80});
+  const eqw=[520,3520,2620,1180,860];
+  const eqRows=[[{t:'№',b:true,al:'center',shd:'DDEBF7'},{t:'Наименование',b:true,al:'center',shd:'DDEBF7'},{t:'Габариты',b:true,al:'center',shd:'DDEBF7'},{t:'Масса, кг',b:true,al:'center',shd:'DDEBF7'},{t:'Кол-во',b:true,al:'center',shd:'DDEBF7'}]];
+  const eqs=(D.eq||[]).filter(e=>e.name||e.dim||e.kg);
+  eqs.forEach((e,i)=>eqRows.push([{t:String(i+1),al:'center'},{t:e.name||''},{t:e.dim||''},{t:e.kg||'',al:'center'},{t:e.qty||'',al:'center'}]));
+  if(!eqs.length)eqRows.push([{t:''},{t:'Согласно перечню'},{t:''},{t:''},{t:''}]);
+  a+=TBL(eqRows,eqw)+P('',{after:80});
+  a+=PL('Где начинается наша ответственность:','',{after:20});
+  a+=P(D.start||'—',{after:120});
+  a+=PL('Где заканчивается наша ответственность:','',{after:20});
+  a+=P(D.end||'—',{after:120});
+  const risks=(D.risks||[]).map(t=>String(t).trim()).filter(Boolean);
+  if(risks.length){a+=P('Сложности при выполнении работ:',{b:true,after:60});risks.forEach(t=>a+=P('•  '+t,{after:20,ind:170}))}
+  a+='<w:p><w:pPr>'+SECT2('portrait')+'</w:pPr></w:p>';
+
+  let b='';
+  b+=P('План производства работ по дням',{b:true,sz:28,al:'center',after:160});
+  const dw=[3350,2550,2750,6500];
+  const dh=[
+    {t:'Вид выполняемых работ',b:true,al:'center',shd:'DDEBF7'},
+    {t:'Оборудование, с которым производим работы',b:true,al:'center',shd:'DDEBF7'},
+    {t:'Техника',b:true,al:'center',shd:'DDEBF7'},
+    {t:'Инструмент и инвентарь',b:true,al:'center',shd:'DDEBF7'}];
+  (D.days||[]).forEach((d,di)=>{
+    if(di)b+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    b+=P('День '+(di+1),{b:true,sz:28,after:60,keep:true});
+    const rows=[dh];
+    (d.shifts||[]).forEach((sh,si)=>{
+      const invLines=[];
+      const blocks=invBlocks(sh);
+      if(blocks.length){blocks.forEach((bl,bi)=>{if(bi)invLines.push({t:'',b:false});invLines.push({t:bl.h+':',b:true});bl.items.forEach(it=>invLines.push({t:'•  '+it,b:false}))})}
+      else invLines.push({t:'—',b:false});
+      const bar='День '+(di+1)+'  ·  Смена '+(si+1)+(sh.hours?'  ·  '+sh.hours:'')+(crewStr(sh)?'  ·  '+crewStr(sh).replace(/\n/g,' / '):'');
+      rows.push({full:bar,sz:SZTBL+1});
+      rows.push([
+        {t:worksStr(sh)||'—'},
+        {t:equipStr(D,sh)},
+        {t:resStr(sh.tech)||'—'},
+        {lines:invLines}]);
+      const cm=(sh.note||'').trim();
+      if(cm)rows.push({full:cm});
+    });
+    b+=TBL(rows,dw)+P('',{after:160});
+  });
+  b+='<w:p><w:pPr>'+SECT2('land')+'</w:pPr></w:p>';
+
+  let c='';
+  const req=(D.req||[]).filter(r=>r&&(String(r.t||'').trim()||r.img));
+  if(req.length){c+=P('Требования к заказчику:',{b:true,sz:28,after:100});
+    let rn=0;
+    req.forEach(r=>{const tt=String(r.t||'').trim();
+      if(tt){rn++;c+=P(rn+'. '+tt,{after:40,ind:170})}
+      if(r.img){c+=addImg(r.img,r.w||800,r.h||600);if(r.cap)c+=P(r.cap,{i:true,sz:24,al:'center',after:160})}
+    });
+    c+=P('',{after:120})}
+  if((D.photos||[]).length){
+    D.photos.forEach((p,i)=>{c+=addImg(p.src,p.w,p.h);c+=P('Рисунок '+(i+1)+'. '+(p.cap||''),{i:true,sz:24,al:'center',after:200})});
+  }
+  if((D.pdfs||[]).length){
+    c+=P('Приложения (чертежи и расчёты):',{b:true,sz:28,after:80});
+    D.pdfs.forEach((f,i)=>c+=P((i+1)+'. '+f.name,{after:20,ind:170}));
+    c+=P('',{after:120});
+  }
+  c+=P('',{after:400});
+  c+=P('Инженер  ПТО   ____________________   /   '+(D.gip||'________________')+'   /',{after:0});
+
+  const body=a+b+c+SECT2('portrait');
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}</w:body></w:document>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:cs="${FONT}"/><w:sz w:val="${SZBODY}"/><w:szCs w:val="${SZBODY}"/><w:lang w:val="ru-RU"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+${[...exts].map(e=>`<Default Extension="${e}" ContentType="image/${e==='png'?'png':'jpeg'}"/>`).join('')}
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
+</Relationships>`;
+  const drels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+${irels.join('')}
+</Relationships>`;
+  const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+  const core=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<dc:title>${X(D.num||'План работ')}</dc:title><dc:creator>${X(D.gip||'Инженер ПТО')}</dc:creator>
+<dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified>
+</cp:coreProperties>`;
+  const app=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>План работ</Application></Properties>`;
+  const enc=new TextEncoder();
+  const files=[
+    {name:'[Content_Types].xml',data:enc.encode(ct)},
+    {name:'_rels/.rels',data:enc.encode(rels)},
+    {name:'word/document.xml',data:enc.encode(doc)},
+    {name:'word/_rels/document.xml.rels',data:enc.encode(drels)},
+    {name:'word/styles.xml',data:enc.encode(styles)},
+    {name:'docProps/core.xml',data:enc.encode(core)},
+    {name:'docProps/app.xml',data:enc.encode(app)}
+  ].concat(media);
+  return zipStore(files);
+}
+
+/* ============ ЭКСПОРТ ============ */
+/* ============ ПРОВЕРКА ПЕРЕВОЗКИ: напоминания перед формированием документа ============ */
+const BORT_ANY=/Борт|Гидроборт|Тентованная фура/i;
+function traverseLen(n){
+  if(!/Траверс/i.test(n))return null;
+  let m=String(n).match(/(\d{4})\s*(?:мм)?\s*$/);
+  if(m)return +m[1];
+  m=String(n).match(/(\d+[.,]?\d*)\s*м\b/);
+  if(m)return Math.round(parseFloat(m[1].replace(',','.'))*1000);
+  return 99999;
+}
+function transportWarnings(){
+  const out=[],seen={};
+  (S.days||[]).forEach((d,di)=>(d.shifts||[]).forEach((sh,si)=>{
+    const ctx='День '+(di+1)+' · Смена '+(si+1)+': ';
+    const tech=(sh.tech||[]).map(t=>String(t.name||''));
+    const inv=[];
+    INV_KEYS.forEach(k=>((sh.inv&&sh.inv[k])||[]).forEach(it=>inv.push(String(it.name||''))));
+    const hasT=re=>tech.some(n=>re.test(n));
+    const hasI=re=>inv.some(n=>re.test(n));
+    const add=m=>{if(!seen[m]){seen[m]=1;out.push(ctx+m)}};
+    const hasBort=hasT(BORT_ANY);
+    const has20or5=hasT(/Борт\s*20/i)||hasT(/Борт\s*5\s*т/i);
+    if(hasI(/ПГПВ-20/)&&!has20or5)add('«А площадку на чём везём?» — нужен борт 20 т / 13,6 м или борт 5 т / 6 м');
+    if(!hasBort){
+      if(hasI(/Профтруба|Профильная труба/i))add('«А трубы на чём повезём?» — в технике нет бортов');
+      const tr=inv.map(traverseLen).filter(x=>x!=null);
+      if(tr.length&&tr.every(x=>x>2600))add('«А траверсы на чём повезём?» — все траверсы длиннее 2,6 м, а борта нет');
+    }
+    const hasPritsep=hasT(/Прицеп/i);
+    if(((sh.inv&&sh.inv.board)||[]).length&&!hasBort)
+      add('«А какой борт-то?!» — в разделе «Грузить в борт» есть позиции, а борт в технике не выбран');
+    if(((sh.inv&&sh.inv.tr401)||[]).length&&!hasPritsep)
+      add('«Прицеп в гараже забыл?!» — в разделе «Грузить в прицеп 401» есть позиции, а прицеп в технике не выбран');
+    if((hasI(/PERI/i)||hasI(/ПГПВ-20/))&&!((S.tasks||[]).some(t=>/ППР/i.test(String(t)))))
+      add('Для PERI / ПГПВ-20 нужна задача «Разработка ППР» — добавьте её в раздел «Задача»');
+    if(hasI(/Штабел/)&&!(hasT(/Гидроборт/i)||has20or5))
+      add('«А штабелем на чём везём и чем выгружать?» — нужен гидроборт, борт 5 т / 6 м или борт 20 т / 13,6 м');
+  }));
+  return out;
+}
+function warnGuard(){
+  const w=transportWarnings();
+  if(!w.length)return true;
+  return confirm('Проверьте перевозку:\n\n'+w.join('\n')+'\n\nВсё равно сформировать документ?');
+}
+async function doDocx(){
+  if(!warnGuard())return;
+  try{
+    const u8=buildDocx(S);
+    const fname=(S.num||'План работ').replace(/[\\/:*?"<>|]/g,'-')+'.docx';
+    const blob=new Blob([u8],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const file=new File([blob],fname,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:fname});return}catch(e){if(e&&e.name==='AbortError')return}
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=fname;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},4000);
+  }catch(e){alert('Ошибка экспорта: '+e.message)}
+}
+function doPrint(){
+  if(!warnGuard())return;
+  const D=S;
+  const e2=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const nl=s=>e2(s).replace(/\n/g,'<br>');
+  let h='';
+  h+=`<h1>План работ</h1>`;
+  h+=`<p class="k"><b>Номер проекта:</b> ${e2(D.num||'—')}</p>`;
+  h+=`<p class="k"><b>ГИП:</b> ${e2(D.gip||'—')}</p>`;
+  const al=addrLines(D);
+  h+=`<p class="k"><b>${al.length>1?'Адреса':'Адрес'}:</b> ${al.length?al.map(e2).join('<br>'):'—'}</p>`;
+  const tasks=(D.tasks||[]).map(t=>String(t).trim()).filter(Boolean);
+  h+=`<p class="k"><b>Какая задача стоит перед нами:</b></p><ol class="nums">`;
+  tasks.forEach(t=>h+=`<li>${nl(t)}</li>`);h+=`</ol>`;
+  h+=`<p class="k"><b>Список перемещаемого оборудования:</b></p>`;
+  h+=`<table class="t"><thead><tr><th style="width:6%">№</th><th>Наименование</th><th style="width:26%">Габариты</th><th style="width:12%">Масса, кг</th><th style="width:9%">Кол-во</th></tr></thead><tbody>`;
+  (D.eq||[]).filter(e=>e.name||e.dim||e.kg).forEach((e,i)=>{
+    h+=`<tr><td class="c">${i+1}</td><td>${nl(e.name)}</td><td>${nl(e.dim)}</td><td class="c">${e2(e.kg)}</td><td class="c">${e2(e.qty)}</td></tr>`;
+  });
+  h+=`</tbody></table>`;
+  h+=`<p class="k"><b>Где начинается наша ответственность:</b><br>${nl(D.start||'—')}</p>`;
+  h+=`<p class="k"><b>Где заканчивается наша ответственность:</b><br>${nl(D.end||'—')}</p>`;
+  const risks=(D.risks||[]).map(t=>String(t).trim()).filter(Boolean);
+  if(risks.length){h+=`<p class="k"><b>Сложности при выполнении работ:</b></p><ul class="bul">`;risks.forEach(t=>h+=`<li>${nl(t)}</li>`);h+=`</ul>`}
+  h+=`<h2>План производства работ по дням</h2>`;
+  (D.days||[]).forEach((d,di)=>{
+    h+=`<div class="dayblk${di?'':' first'}"><p class="dayttl">День ${di+1}</p>`;
+    h+=`<table class="t day"><thead><tr><th style="width:23%">Вид выполняемых работ</th><th style="width:17%">Оборудование, с которым производим работы</th><th style="width:19%">Техника</th><th style="width:41%">Инструмент и инвентарь</th></tr></thead><tbody>`;
+    (d.shifts||[]).forEach((sh,si)=>{
+      const blocks=invBlocks(sh);
+      let inv='—';
+      if(blocks.length){inv=blocks.map(b=>`<b>${e2(b.h)}:</b><br>`+b.items.map(i=>e2(i)).join('<br>')).join('<br>');}
+      h+=`<tr class="shbar"><td colspan="4"><b>День ${di+1} · Смена ${si+1}</b>${sh.hours?'  ·  '+e2(sh.hours):''}${crewStr(sh)?'  ·  '+nl(crewStr(sh)).replace(/<br>/g,' / '):''}</td></tr>`;
+      h+=`<tr><td>${nl(worksStr(sh))||'—'}</td><td>${nl(equipStr(D,sh))}</td><td>${nl(resStr(sh.tech))||'—'}</td><td>${inv}</td></tr>`;
+      const cm=(sh.note||'').trim();
+      if(cm)h+=`<tr><td colspan="4" class="cm">${nl(cm)}</td></tr>`;
+    });
+    h+=`</tbody></table></div>`;
+  });
+  const req=(D.req||[]).filter(r=>r&&(String(r.t||'').trim()||r.img));
+  if(req.length){h+=`<h2>Требования к заказчику</h2><ol class="nums">`;
+    req.forEach(r=>{const tt=String(r.t||'').trim();
+      const im=r.img?`<div class="fig"><img src="${r.img}" style="width:${Math.min(r.w||600,900)}px">${r.cap?`<p class="cap">${e2(r.cap)}</p>`:''}</div>`:'';
+      if(tt||im)h+=`<li>${nl(tt)}${im}</li>`;
+    });
+    h+=`</ol>`}
+  if((D.photos||[]).length){
+    D.photos.forEach((p,i)=>{
+      const st=p.w?` style="width:${Math.min(p.w,1400)}px"`:'';
+      h+=`<div class="fig"><img src="${p.src}"${st}><p class="cap">Рисунок ${i+1}. ${e2(p.cap)}</p></div>`;
+    });
+  }
+  if((D.pdfs||[]).length){
+    h+=`<h2>Приложения (чертежи и расчёты)</h2><ol class="nums">`;
+    D.pdfs.forEach(f=>h+=`<li>${e2(f.name)}</li>`);h+=`</ol>`;
+  }
+  h+=`<p class="sign">Инженер ПТО ____________________ / ${e2(D.gip||'________________')} /</p>`;
+  document.getElementById('printview').innerHTML=h;
+  if(!document.getElementById('pvstyle')){
+    const st=document.createElement('style');st.id='pvstyle';
+    st.textContent=`@page{size:A4 portrait;margin:12mm}
+    #printview{font:14pt 'Times New Roman',serif;color:#000;line-height:1.35;padding:0}
+    #printview h1{font-size:16pt;text-align:center;margin:0 0 10pt}
+    #printview h2{font-size:14pt;margin:14pt 0 6pt}
+    #printview p{margin:0 0 5pt}
+    #printview .k{margin:0 0 5pt}
+    #printview .nums,#printview .bul{margin:0 0 6pt 18pt;padding:0}
+    #printview .nums li,#printview .bul li{margin:0 0 2pt}
+    #printview table.t{width:100%;border-collapse:collapse;font-size:12pt;table-layout:fixed;margin:0 0 8pt}
+    #printview table.t th,#printview table.t td{border:.5pt solid #666;padding:3pt;vertical-align:top;word-wrap:break-word}
+    #printview table.t th{background:#EEF3FA;font-size:12pt}
+    #printview .c{text-align:center}
+    #printview .dayblk{page-break-inside:auto;page-break-before:always;margin-bottom:10pt}
+    #printview .dayblk.first{page-break-before:auto}
+    #printview table.t tr.shbar td{background:#DDEBF7;font-size:12pt}
+    #printview table.t tr{page-break-inside:avoid}
+    #printview .dayttl{font-weight:bold;margin:0 0 4pt}
+    #printview .fig{page-break-inside:avoid;margin:0 0 10pt;text-align:center}
+    #printview .fig img{max-width:100%;height:auto;max-height:175mm}
+    #printview .cap{font-style:italic;font-size:12pt;margin:3pt 0 0}
+    #printview .sign{margin-top:26pt}`;
+    document.head.appendChild(st);
+  }
+  setTimeout(()=>window.print(),120);
+}
+
+render();
+window.addEventListener('beforeunload',()=>{try{lsSet(JSON.stringify(S))}catch(e){}});
+</script>
+</body>
+</html>
